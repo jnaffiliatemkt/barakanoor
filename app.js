@@ -1,0 +1,217 @@
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+};
+const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter' };
+let coords = { lat: 23.8103, lon: 90.4125, label: 'ঢাকা ধরে দেখানো হচ্ছে' };
+let prayerTimes = [];
+let surahs = [];
+let currentSurah = null;
+let currentAyahs = [];
+let hadithCache = new Map();
+let hadithShown = 0;
+let hadithFiltered = [];
+
+const bnNum = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function getBookmarks(){ return store.get(KEYS.bookmarks, []); }
+function setBookmarks(v){ store.set(KEYS.bookmarks, v); renderBookmarks(); renderProgress(); }
+function toggleBookmark(item){
+  const list = getBookmarks(); const i = list.findIndex(x => x.id === item.id);
+  if (i >= 0) list.splice(i,1); else list.unshift({...item, savedAt: Date.now()});
+  setBookmarks(list);
+}
+function isBookmarked(id){ return getBookmarks().some(x => x.id === id); }
+function getProgress(){ return store.get(KEYS.progress, {lessons:[], hadith:[], surahs:[]}); }
+function markProgress(type, id){
+  const p = getProgress(); if (!p[type].includes(id)) p[type].push(id); store.set(KEYS.progress,p); renderProgress();
+}
+function renderProgress(){
+  const p = getProgress(); const b = getBookmarks();
+  const rows = [
+    ['কুরআন পাঠ', p.surahs.length, 114], ['হাদিস অধ্যয়ন', p.hadith.length, 40], ['নামাজ শিক্ষা', p.lessons.length, lessons.length], ['বুকমার্ক', b.length, Math.max(10,b.length)]
+  ];
+  $('progressBox').innerHTML = rows.map(([name,val,max]) => {
+    const pct = Math.min(100, Math.round((val/max)*100));
+    return `<div class="progress-row"><div class="row" style="justify-content:space-between"><strong>${name}</strong><span>${bnNum(pct)}%</span></div><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${bnNum(val)} / ${bnNum(max)}</small></div>`;
+  }).join('');
+}
+function renderBookmarks(){
+  const list = getBookmarks();
+  $('bookmarkList').innerHTML = list.length ? list.map(x => `<div class="item"><strong>${esc(x.title)}</strong><p class="muted">${esc(x.type)}</p><p>${esc(x.note||'')}</p><button class="small-btn" data-remove-bookmark="${esc(x.id)}">বুকমার্ক সরান</button></div>`).join('') : '<p class="muted">এখনো কোনো বুকমার্ক নেই।</p>';
+  document.querySelectorAll('[data-remove-bookmark]').forEach(btn => btn.onclick = () => setBookmarks(getBookmarks().filter(x => x.id !== btn.dataset.removeBookmark)));
+}
+
+async function loadPrayer(){
+  const ts = Math.floor(Date.now()/1000);
+  const url = `https://api.aladhan.com/v1/timings/${ts}?latitude=${coords.lat}&longitude=${coords.lon}&method=2`;
+  try {
+    const data = await (await fetch(url)).json();
+    const t = data.data.timings; const hijri = data.data.date.hijri;
+    $('todayLine').textContent = `আজ — ${new Date().toLocaleDateString('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}`;
+    $('hijriLine').textContent = `· ${hijri.day} ${hijri.month.ar} ${hijri.year} হিজরি`;
+    $('placeLine').textContent = coords.label;
+    prayerTimes = [['ফজর',t.Fajr],['যোহর',t.Dhuhr],['আসর',t.Asr],['মাগরিব',t.Maghrib],['এশা',t.Isha]].map(([name,time]) => ({name,time:time.slice(0,5)}));
+    renderPrayer(); updateQibla();
+  } catch { $('prayerList').textContent = 'নামাজের সময় লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।'; }
+}
+function renderPrayer(){
+  const now = new Date(); const nowMin = now.getHours()*60+now.getMinutes();
+  let next = null;
+  $('prayerList').innerHTML = prayerTimes.map(p => {
+    const [h,m] = p.time.split(':').map(Number); const mins = h*60+m; const active = !next && mins > nowMin; if (active) next = {...p, mins};
+    return `<div class="prayer-row ${active?'active':''}"><span>${p.name}</span><strong>${bnNum(p.time)}</strong></div>`;
+  }).join('');
+  if (!next && prayerTimes[0]) next = {...prayerTimes[0], mins: prayerTimes[0].time.split(':').reduce((a,v,i)=>a+Number(v)*(i?1:60),0)+1440};
+  if (next) {
+    const diff = next.mins - nowMin; const h = Math.floor(diff/60), m = diff%60;
+    $('nextPrayer').textContent = `পরের নামাজ: ${next.name} · আর ${bnNum(h)} ঘণ্টা ${bnNum(m)} মিনিট বাকি`;
+  }
+}
+function qiblaBearing(lat, lon){
+  const kaabaLat = 21.4225*Math.PI/180, kaabaLon = 39.8262*Math.PI/180, phi = lat*Math.PI/180, dLon = (39.8262-lon)*Math.PI/180;
+  const y = Math.sin(dLon)*Math.cos(kaabaLat); const x = Math.cos(phi)*Math.sin(kaabaLat)-Math.sin(phi)*Math.cos(kaabaLat)*Math.cos(dLon);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function updateQibla(heading=null){
+  const b = qiblaBearing(coords.lat, coords.lon);
+  const rot = heading === null ? b : (b-heading+360)%360;
+  $('needle').style.transform = `translate(-50%,-100%) rotate(${rot}deg)`;
+  $('qiblaText').textContent = `কিবলা: ${bnNum(Math.round(b))}° · মক্কার দিক`;
+}
+async function enableCompass(){
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const res = await DeviceOrientationEvent.requestPermission(); if (res !== 'granted') throw new Error('permission');
+    }
+    window.addEventListener('deviceorientationabsolute', e => { if (e.alpha !== null) updateQibla(360-e.alpha); });
+    window.addEventListener('deviceorientation', e => { const h = e.webkitCompassHeading ?? (e.alpha !== null ? 360-e.alpha : null); if (h !== null) updateQibla(h); });
+    $('qiblaText').textContent += ' · কম্পাস চালু হয়েছে';
+  } catch { $('qiblaText').textContent += ' · কম্পাস অনুমতি পাওয়া যায়নি, ডিগ্রি দেখানো হচ্ছে'; }
+}
+
+async function loadSurahList(){
+  try {
+    const data = await (await fetch('https://api.alquran.cloud/v1/surah')).json();
+    surahs = data.data; renderSurahList('');
+  } catch { $('surahList').textContent = 'সূরার তালিকা লোড করা যায়নি।'; }
+}
+function renderSurahList(q){
+  const query = q.trim().toLowerCase();
+  const list = surahs.filter(s => !query || `${s.number} ${s.englishName} ${s.englishNameTranslation} ${s.name}`.toLowerCase().includes(query));
+  $('surahList').innerHTML = list.map(s => `<button type="button" data-surah="${s.number}" class="${currentSurah?.number===s.number?'active':''}"><strong>${bnNum(s.number)}. ${esc(s.englishName)}</strong><br><span class="muted">${esc(s.name)} · ${bnNum(s.numberOfAyahs)} আয়াত</span></button>`).join('');
+  document.querySelectorAll('[data-surah]').forEach(btn => btn.onclick = () => loadSurah(Number(btn.dataset.surah)));
+}
+async function loadSurah(num, ayahIndex=0){
+  $('surahReader').innerHTML = 'সূরা লোড হচ্ছে…';
+  try {
+    const data = await (await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-uthmani,bn.bengali`)).json();
+    const ar = data.data[0], bn = data.data[1]; currentSurah = ar;
+    currentAyahs = ar.ayahs.map((a,i) => ({...a, translation: bn.ayahs[i]?.text || ''}));
+    renderSurahList($('surahSearch').value);
+    $('surahReader').innerHTML = `<h3>${bnNum(ar.number)}. ${esc(ar.englishName)} <span class="muted">${esc(ar.name)}</span></h3><div class="row gap wrap"><button class="primary-btn" id="playSurahBtn" type="button">তিলাওয়াত শুনুন</button><button class="secondary-btn" id="bookmarkSurahBtn" type="button">বুকমার্ক</button><button class="secondary-btn" id="finishSurahBtn" type="button">পড়া শেষ</button></div>` + currentAyahs.map((a,i) => `<div class="ayah" id="ayah-${i}"><p class="arabic">${esc(a.text)}</p><p class="translation"><strong>${bnNum(a.numberInSurah)}.</strong> ${esc(a.translation)}</p><div class="ayah-actions"><button class="small-btn" data-play-ayah="${i}">শুনুন</button><button class="small-btn" data-bookmark-ayah="${i}">বুকমার্ক</button><button class="small-btn" data-ask-ayah="${i}">এআই বুঝিয়ে দাও</button></div></div>`).join('');
+    $('playSurahBtn').onclick = () => playAyah(ayahIndex);
+    $('bookmarkSurahBtn').onclick = () => toggleBookmark({id:`surah-${ar.number}`, type:'কুরআন', title:`সূরা ${ar.englishName}`, note:`${bnNum(ar.numberOfAyahs)} আয়াত`});
+    $('finishSurahBtn').onclick = () => markProgress('surahs', ar.number);
+    document.querySelectorAll('[data-play-ayah]').forEach(b => b.onclick = () => playAyah(Number(b.dataset.playAyah)));
+    document.querySelectorAll('[data-bookmark-ayah]').forEach(b => b.onclick = () => { const a=currentAyahs[Number(b.dataset.bookmarkAyah)]; toggleBookmark({id:`ayah-${a.number}`, type:'আয়াত', title:`সূরা ${ar.englishName} · আয়াত ${bnNum(a.numberInSurah)}`, note:a.translation}); });
+    document.querySelectorAll('[data-ask-ayah]').forEach(b => b.onclick = () => askAI(`এই আয়াতের সহজ অর্থ বুঝিয়ে দাও: ${currentAyahs[Number(b.dataset.askAyah)].translation}`));
+    document.getElementById(`ayah-${ayahIndex}`)?.scrollIntoView({behavior:'smooth', block:'center'});
+  } catch { $('surahReader').textContent = 'সূরা লোড করা যায়নি।'; }
+}
+function audioUrl(globalAyah){ const reciter = $('reciterSelect').value; return `https://cdn.islamic.network/quran/audio/128/${reciter}/${globalAyah}.mp3`; }
+function saveListen(index){
+  if (!currentSurah) return; const a = currentAyahs[index]; if (!a) return;
+  store.set(KEYS.listen, {surah: currentSurah.number, surahName: currentSurah.englishName, ayahIndex:index, ayahInSurah:a.numberInSurah, globalAyah:a.number, reciter:$('reciterSelect').value, savedAt:Date.now()});
+  renderResume();
+}
+function playAyah(index){
+  const a = currentAyahs[index]; if (!a) return;
+  const audio = $('audio'); audio.src = audioUrl(a.number); audio.play().catch(()=>{});
+  $('nowPlaying').textContent = `চলছে: সূরা ${currentSurah.englishName} · আয়াত ${bnNum(a.numberInSurah)}`;
+  saveListen(index);
+  audio.onended = () => { if (index+1 < currentAyahs.length) playAyah(index+1); else markProgress('surahs', currentSurah.number); };
+}
+function renderResume(){
+  const s = store.get(KEYS.listen, null);
+  $('resumeText').textContent = s ? `শেষ শুনেছিলেন: সূরা ${s.surahName} · আয়াত ${bnNum(s.ayahInSurah)}` : 'শেষ শোনার জায়গা পাওয়া যায়নি।';
+}
+async function resumeListen(fromStart=false){
+  const s = store.get(KEYS.listen, null); const surah = fromStart ? 1 : (s?.surah || 1); const idx = fromStart ? 0 : (s?.ayahIndex || 0);
+  if (s?.reciter && !fromStart) $('reciterSelect').value = s.reciter;
+  await loadSurah(surah, idx); playAyah(idx); location.hash = 'quran';
+}
+
+const collections = { bukhari:'সহিহ বুখারি', muslim:'সহিহ মুসলিম', abudawud:'আবু দাউদ', tirmidhi:'তিরমিজি', nasai:'নাসায়ি', ibnmajah:'ইবনে মাজাহ' };
+async function loadHadith(){
+  const key = $('hadithCollection').value; $('hadithList').innerHTML = 'হাদিস লোড হচ্ছে…'; $('moreHadithBtn').classList.add('hidden');
+  try {
+    if (!hadithCache.has(key)) {
+      const base = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+      const [bn, ar] = await Promise.all([fetch(`${base}/ben-${key}.json`).then(r=>r.json()), fetch(`${base}/ara-${key}.json`).then(r=>r.json())]);
+      const arMap = new Map((ar.hadiths||[]).map(h => [h.hadithnumber, h.text]));
+      hadithCache.set(key, (bn.hadiths||[]).map(h => ({...h, arabic: arMap.get(h.hadithnumber)||''})));
+    }
+    filterHadith();
+  } catch { $('hadithList').textContent = 'হাদিস লোড করা যায়নি। পরে আবার চেষ্টা করুন।'; }
+}
+function filterHadith(){
+  const key = $('hadithCollection').value; const all = hadithCache.get(key) || []; const q = $('hadithSearch').value.trim().toLowerCase();
+  hadithFiltered = q ? all.filter(h => `${h.text} ${h.arabic} ${h.hadithnumber}`.toLowerCase().includes(q)) : all;
+  hadithShown = 0; $('hadithList').innerHTML = ''; showMoreHadith();
+}
+function showMoreHadith(){
+  const key = $('hadithCollection').value; const next = hadithFiltered.slice(hadithShown, hadithShown+30); hadithShown += next.length;
+  $('hadithList').insertAdjacentHTML('beforeend', next.map(h => `<div class="item"><strong>${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}</strong>${h.arabic?`<p class="dua-ar">${esc(h.arabic)}</p>`:''}<p>${esc(h.text)}</p><div class="ayah-actions"><button class="small-btn" data-hadith-bookmark="${esc(key)}-${esc(h.hadithnumber)}">বুকমার্ক</button><button class="small-btn" data-hadith-read="${esc(key)}-${esc(h.hadithnumber)}">পড়েছি</button><button class="small-btn" data-hadith-ask="${esc(h.hadithnumber)}">এআই বুঝিয়ে দাও</button></div></div>`).join('') || '<p class="muted">কোনো হাদিস পাওয়া যায়নি।</p>');
+  document.querySelectorAll('[data-hadith-bookmark]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => `${key}-${x.hadithnumber}`===b.dataset.hadithBookmark); toggleBookmark({id:`hadith-${b.dataset.hadithBookmark}`, type:'হাদিস', title:`${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}`, note:h.text.slice(0,160)}); });
+  document.querySelectorAll('[data-hadith-read]').forEach(b => b.onclick = () => markProgress('hadith', b.dataset.hadithRead));
+  document.querySelectorAll('[data-hadith-ask]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => String(x.hadithnumber)===b.dataset.hadithAsk); askAI(`এই হাদিসের সহজ ব্যাখ্যা দাও: ${h.text}`); });
+  $('moreHadithBtn').classList.toggle('hidden', hadithShown >= hadithFiltered.length);
+}
+
+const lessons = [
+  {id:'wudu', title:'অজু', steps:['নিয়ত করুন','বিসমিল্লাহ বলুন','হাত, মুখ, নাক ও বাহু ধুয়ে নিন','মাথা মাসেহ করুন','পা ধুয়ে নিন']},
+  {id:'conditions', title:'নামাজের শর্ত', steps:['শরীর ও কাপড় পবিত্র','নামাজের সময় হয়েছে','কিবলামুখী হওয়া','সতর ঢাকা','নিয়ত করা']},
+  {id:'rakats', title:'পাঁচ ওয়াক্তের রাকাত', steps:['ফজর: ২ সুন্নত + ২ ফরজ','যোহর: ৪ সুন্নত + ৪ ফরজ + ২ সুন্নত','আসর: ৪ ফরজ','মাগরিব: ৩ ফরজ + ২ সুন্নত','এশা: ৪ ফরজ + ২ সুন্নত + বিতর']},
+  {id:'steps', title:'ধাপে ধাপে নামাজ', steps:['তাকবিরে তাহরিমা','কিয়ামে সূরা ফাতিহা ও অন্য সূরা','রুকু','সিজদা','তাশাহহুদ ও সালাম']},
+  {id:'mistakes', title:'সাধারণ ভুল', steps:['তাড়াহুড়া করা','রুকু-সিজদায় স্থির না থাকা','মনোযোগ ছাড়া পড়া','ওয়াক্তের শেষে পড়া']}
+];
+const duas = [
+  {id:'sleep', title:'ঘুমানোর আগের দোয়া', ar:'اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا', tr:'আল্লাহুম্মা বিসমিকা আমুতু ওয়া আহইয়া', meaning:'হে আল্লাহ, আপনার নামেই আমি মৃত্যুবরণ করি ও জীবিত হই।'},
+  {id:'wake', title:'ঘুম থেকে ওঠার দোয়া', ar:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ', tr:'আলহামদুলিল্লাহিল্লাজি আহইয়ানা বা‘দা মা আমাতানা ওয়া ইলাইহিন নুশুর', meaning:'সমস্ত প্রশংসা আল্লাহর, যিনি আমাদের মৃত্যুর পর জীবন দিলেন এবং তাঁর দিকেই প্রত্যাবর্তন।'},
+  {id:'distress', title:'বিপদে পড়লে দোয়া', ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ', tr:'হাসবুনাল্লাহু ওয়া নি‘মাল ওয়াকিল', meaning:'আল্লাহই আমাদের জন্য যথেষ্ট এবং তিনি সর্বোত্তম কর্মবিধায়ক।'},
+  {id:'knowledge', title:'জ্ঞান বাড়ানোর দোয়া', ar:'رَبِّ زِدْنِي عِلْمًا', tr:'রাব্বি যিদনি ইলমা', meaning:'হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।'}
+];
+function renderLessons(){
+  $('lessonList').innerHTML = lessons.map(l => `<article class="card lesson"><h3>${l.title}</h3><ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="ayah-actions"><button class="small-btn" data-lesson-done="${l.id}">শেষ করেছি</button><button class="small-btn" data-lesson-bookmark="${l.id}">বুকমার্ক</button></div></article>`).join('');
+  document.querySelectorAll('[data-lesson-done]').forEach(b => b.onclick = () => markProgress('lessons', b.dataset.lessonDone));
+  document.querySelectorAll('[data-lesson-bookmark]').forEach(b => b.onclick = () => { const l=lessons.find(x=>x.id===b.dataset.lessonBookmark); toggleBookmark({id:`lesson-${l.id}`, type:'নামাজ শিক্ষা', title:l.title, note:l.steps.join(' · ')}); });
+}
+function renderDuas(){
+  $('duaList').innerHTML = duas.map(d => `<article class="card"><h3>${d.title}</h3><p class="dua-ar">${d.ar}</p><p><strong>উচ্চারণ:</strong> ${d.tr}</p><p><strong>অর্থ:</strong> ${d.meaning}</p><div class="ayah-actions"><button class="small-btn" data-dua-bookmark="${d.id}">বুকমার্ক</button><button class="small-btn" data-dua-ask="${d.id}">এআই বুঝিয়ে দাও</button></div></article>`).join('');
+  document.querySelectorAll('[data-dua-bookmark]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaBookmark); toggleBookmark({id:`dua-${d.id}`, type:'দোয়া', title:d.title, note:d.meaning}); });
+  document.querySelectorAll('[data-dua-ask]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaAsk); askAI(`এই দোয়ার সহজ ব্যাখ্যা দাও: ${d.title} — ${d.meaning}`); });
+}
+async function askAI(question){
+  const q = (question || $('aiQuestion').value).trim(); if (!q) return;
+  $('aiQuestion').value = q; $('aiAnswer').textContent = 'উত্তর তৈরি হচ্ছে…'; location.hash = 'home';
+  try {
+    const res = await fetch('/api/ai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
+    const data = await res.json(); $('aiAnswer').textContent = data.answer || data.error || 'উত্তর পাওয়া যায়নি।';
+  } catch { $('aiAnswer').textContent = 'এআই সহায়তা এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।'; }
+}
+
+function init(){
+  const savedReciter = store.get(KEYS.reciter, 'ar.alafasy'); $('reciterSelect').value = savedReciter;
+  $('reciterSelect').onchange = () => store.set(KEYS.reciter, $('reciterSelect').value);
+  $('locateBtn').onclick = () => navigator.geolocation?.getCurrentPosition(pos => { coords = {lat:pos.coords.latitude, lon:pos.coords.longitude, label:'আপনার অবস্থান অনুযায়ী'}; loadPrayer(); }, () => loadPrayer());
+  $('compassBtn').onclick = enableCompass;
+  $('resumeBtn').onclick = () => resumeListen(false); $('restartBtn').onclick = () => resumeListen(true);
+  $('surahSearch').oninput = e => renderSurahList(e.target.value);
+  $('loadHadithBtn').onclick = loadHadith; $('hadithSearch').oninput = filterHadith; $('moreHadithBtn').onclick = showMoreHadith;
+  $('aiForm').onsubmit = e => { e.preventDefault(); askAI(); };
+  renderLessons(); renderDuas(); renderBookmarks(); renderProgress(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000);
+}
+document.addEventListener('DOMContentLoaded', init);

@@ -1,0 +1,1 @@
+{"description":"Baraka Noor — নামাজ, কুরআন, হাদিস, দোয়া, কিবলা ও এআই সহায়তা","engines":{"node":">=18"},"name":"baraka-noor","private":true,"scripts":{"check":"node --check app.js && node --check api/ai.js","start":"npx --yes serve ."},"version":"1.0.0"}
