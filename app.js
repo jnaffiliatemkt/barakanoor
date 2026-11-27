@@ -211,12 +211,13 @@ function renderDuas(){
 }
 async function askAI(question){
   const q = (question || ($('aiQuestion') ? $('aiQuestion').value : '')).trim(); if (!q) return;
-  if (!$('aiQuestion') || !$('aiAnswer')) { try { sessionStorage.setItem('baraka-ai-question', q); } catch {} location.href = 'index.html'; return; }
+  if (!$('aiQuestion') || !$('aiAnswer')) return;
   $('aiQuestion').value = q; $('aiAnswer').textContent = 'উত্তর তৈরি হচ্ছে…';
+  try { $('aiAnswer').scrollIntoView({behavior:'smooth', block:'center'}); } catch {}
   try {
     const res = await fetch('/api/ai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
     const data = await res.json(); $('aiAnswer').textContent = data.answer || data.error || 'উত্তর পাওয়া যায়নি।';
-  } catch { $('aiAnswer').textContent = 'এআই সহায়তা এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন।'; }
+  } catch { $('aiAnswer').textContent = 'এআই সহায়তা শীঘ্রই আসছে।'; }
 }
 
 function init(){
@@ -239,10 +240,5 @@ function init(){
     const n = Number(params.get('surah')) || 1, ay = Number(params.get('ayah')) || 0;
     loadSurah(n, ay).then(() => playAyah(ay));
   }
-  // AI question sent from another page
-  try {
-    const pending = sessionStorage.getItem('baraka-ai-question');
-    if (pending && $('aiQuestion') && $('aiAnswer')) { sessionStorage.removeItem('baraka-ai-question'); askAI(pending); }
-  } catch {}
 }
 document.addEventListener('DOMContentLoaded', init);

@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
   const question = String(req.body?.question || '').trim();
   if (!question) return res.status(400).json({ error: 'প্রশ্ন লিখুন।' });
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return res.status(503).json({ error: 'এআই সহায়তা এখন চালু নেই। সাইটের অ্যাডমিনকে GROQ_API_KEY সেট করতে বলুন।' });
+  if (!apiKey) return res.status(503).json({ error: 'এআই সহায়তা শীঘ্রই আসছে।' });
   let lastError;
   for (const model of MODELS) {
     try {
