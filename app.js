@@ -3,7 +3,7 @@ const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
-const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter', division: 'islamicShikkha.division' };
+const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter', division: 'islamicShikkha.division', prayerPopup: 'islamicShikkha.prayerPopup' };
 const DIVISIONS = [
   { id:'dhaka', name:'ঢাকা', lat:23.8103, lon:90.4125 },
   { id:'chattogram', name:'চট্টগ্রাম', lat:22.3569, lon:91.7832 },
@@ -102,7 +102,7 @@ function renderBookmarks(){
 async function loadPrayer(){
   if (!$('prayerList') && !$('todayLine')) return;
   const ts = Math.floor(Date.now()/1000);
-  const url = `https://api.aladhan.com/v1/timings/${ts}?latitude=${coords.lat}&longitude=${coords.lon}&method=2`;
+  const url = `https://api.aladhan.com/v1/timings/${ts}?latitude=${coords.lat}&longitude=${coords.lon}&method=1&school=1`;
   try {
     const data = await (await fetch(url)).json();
     const t = data.data.timings; const hijri = data.data.date.hijri;
@@ -126,6 +126,73 @@ function renderPrayer(){
     const diff = next.mins - nowMin; const h = Math.floor(diff/60), m = diff%60;
     $('nextPrayer').textContent = `পরের নামাজ: ${next.name} · আর ${bnNum(h)} ঘণ্টা ${bnNum(m)} মিনিট বাকি`;
   }
+  checkPrayerPopup();
+}
+/* নামাজের সময়ের পপআপ — অ্যাপ/সাইট খোলা থাকলে ওয়াক্ত হলেই সুন্দর পপআপ দেখায়।
+   (ফোনের অন্য অ্যাপের উপরে ভেসে ওঠে না — অ্যাপ বন্ধ থাকলে পপআপ আসে না।)
+   ওয়াক্তের ৫ মিনিটের মধ্যে একবার দেখায়; "৫ মিনিট পরে" চাপলে একবার আবার দেখায়। */
+let popupPrayer = null;
+function prayerPopupEl(){
+  let el = $('prayerPopup');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'prayerPopup';
+  el.className = 'prayer-popup';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="prayer-popup-card">
+    <button type="button" class="prayer-popup-close" aria-label="বন্ধ করুন">✕</button>
+    <div class="prayer-popup-ico">🕌</div>
+    <p class="prayer-popup-kicker">নামাজের সময় হয়েছে</p>
+    <h3 class="prayer-popup-name"></h3>
+    <p class="prayer-popup-time"></p>
+    <p class="prayer-popup-msg"></p>
+    <div class="row gap" style="justify-content:center;flex-wrap:wrap">
+      <button type="button" class="primary-btn prayer-popup-go">আলহামদুলিল্লাহ, পড়তে যাচ্ছি</button>
+      <button type="button" class="secondary-btn prayer-popup-snooze">৫ মিনিট পরে মনে করিয়ে দাও</button>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+  el.querySelector('.prayer-popup-close').onclick = () => dismissPrayerPopup(false);
+  el.querySelector('.prayer-popup-go').onclick = () => dismissPrayerPopup(false);
+  el.querySelector('.prayer-popup-snooze').onclick = () => dismissPrayerPopup(true);
+  el.addEventListener('click', (e) => { if (e.target === el) dismissPrayerPopup(false); });
+  return el;
+}
+function showPrayerPopup(p){
+  popupPrayer = p;
+  const el = prayerPopupEl();
+  el.querySelector('.prayer-popup-name').textContent = `${p.name} নামাজ`;
+  el.querySelector('.prayer-popup-time').textContent = `সময়: ${bnNum(p.time)}`;
+  el.querySelector('.prayer-popup-msg').textContent = `আসুন, আল্লাহর ডাকে সাড়া দিই — এখন ${p.name} নামাজের সময়। দুনিয়ার সব কাজ রেখে নামাজে দাঁড়ানোর সময় হয়েছে।`;
+  el.classList.add('show');
+  const today = new Date().toDateString();
+  store.set(KEYS.prayerPopup, { date: today, name: p.name });
+}
+function dismissPrayerPopup(snooze){
+  const el = $('prayerPopup');
+  if (el) el.classList.remove('show');
+  if (snooze && popupPrayer) {
+    const today = new Date().toDateString();
+    store.set(KEYS.prayerPopup, { date: today, name: popupPrayer.name, snoozeUntil: Date.now() + 5*60*1000 });
+  }
+  popupPrayer = null;
+}
+function checkPrayerPopup(){
+  if (!prayerTimes.length) return;
+  const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
+  const today = now.toDateString();
+  const state = store.get(KEYS.prayerPopup, {});
+  const due = prayerTimes.find((p) => {
+    const [h, m] = p.time.split(':').map(Number); const mins = h*60 + m;
+    return nowMin >= mins && nowMin < mins + 5;
+  });
+  if (!due) return;
+  if (state.date === today && state.name === due.name) {
+    if (state.snoozeUntil && Date.now() >= state.snoozeUntil) { showPrayerPopup(due); }
+    return;
+  }
+  showPrayerPopup(due);
 }
 function qiblaBearing(lat, lon){
   const kaabaLat = 21.4225*Math.PI/180, kaabaLon = 39.8262*Math.PI/180, phi = lat*Math.PI/180, dLon = (39.8262-lon)*Math.PI/180;
@@ -291,7 +358,7 @@ function init(){
   on('surahSearch', 'input', e => renderSurahList(e.target.value));
   on('loadHadithBtn', 'click', loadHadith); on('hadithSearch', 'input', filterHadith); on('moreHadithBtn', 'click', showMoreHadith);
   const aiForm = $('aiForm'); if (aiForm) aiForm.onsubmit = e => { e.preventDefault(); askAI(); };
-  renderLessons(); renderDuas(); renderBookmarks(); renderProgress(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000); setInterval(() => { if ($('prayerList')) loadPrayer(); }, 3600000);
+  renderLessons(); renderDuas(); renderBookmarks(); renderProgress(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000); setInterval(checkPrayerPopup, 30000); setInterval(() => { if ($('prayerList')) loadPrayer(); }, 3600000);
   // Quran page: open ?surah=&ayah= from Home resume
   const params = new URLSearchParams(location.search);
   if (params.get('surah') && $('surahReader')) {
