@@ -33,3 +33,20 @@ audio{width:100%;margin-top:14px}.resume-text{font-size:20px;font-weight:400}.ai
 .prayer-popup-name{margin:6px 0 0;font-size:34px;color:var(--ink)}
 .prayer-popup-time{margin:4px 0 0;font-size:20px;color:var(--brown)}
 .prayer-popup-msg{margin:12px 0 18px;color:var(--muted);line-height:1.7}
+
+/* হাদিসের পার্টের তালিকা */
+.parts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.parts-grid button{text-align:left;border:1px solid var(--line);background:#fffdf8;border-radius:14px;padding:11px;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.parts-grid button:hover{background:var(--surface2);transform:translateY(-2px);box-shadow:0 6px 14px rgba(90,55,25,.14)}
+.parts-grid button.active{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--gold)}
+
+/* থিম-মেলানো কাস্টম ড্রপডাউন (নেটিভ সিলেক্টের OS-তালিকার বদলে) */
+.custom-select{position:relative;flex:1 1 auto;min-width:0}
+.custom-select-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.custom-select-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.custom-select-caret{color:var(--muted)}
+.custom-select-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;display:none;max-height:280px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(90,55,25,.2);padding:6px}
+.custom-select-list.open{display:block}
+.custom-select-option{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.custom-select-option:hover{background:var(--surface2)}
+.custom-select-option.active{background:var(--surface2);box-shadow:inset 0 0 0 1px var(--gold)}

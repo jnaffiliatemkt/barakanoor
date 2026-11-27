@@ -19,16 +19,16 @@ let coords = (() => { const dv = divisionById(store.get(KEYS.division, 'dhaka'))
 function applyDivision(id){
   const dv = divisionById(id); store.set(KEYS.division, dv.id);
   coords = { lat:dv.lat, lon:dv.lon, label:`${dv.name} বিভাগের সময়` };
-  const sel = $('divisionSelect'); if (sel) sel.value = dv.id;
+  const sel = $('divisionSelect'); if (sel) { sel.value = dv.id; syncCustomSelect(sel); }
   loadPrayer();
 }
 function locateGPS(){
   if (!navigator.geolocation) { loadPrayer(); return; }
   navigator.geolocation.getCurrentPosition(pos => {
     coords = { lat:pos.coords.latitude, lon:pos.coords.longitude, label:'আপনার অবস্থান অনুযায়ী' };
-    const sel = $('divisionSelect'); if (sel) sel.value = 'gps';
+    const sel = $('divisionSelect'); if (sel) { sel.value = 'gps'; syncCustomSelect(sel); }
     loadPrayer();
-  }, () => { const sel = $('divisionSelect'); if (sel) sel.value = store.get(KEYS.division, 'dhaka'); loadPrayer(); });
+  }, () => { const sel = $('divisionSelect'); if (sel) { sel.value = store.get(KEYS.division, 'dhaka'); syncCustomSelect(sel); } loadPrayer(); });
 }
 let prayerTimes = [];
 let surahs = [];
@@ -37,6 +37,9 @@ let currentAyahs = [];
 let hadithCache = new Map();
 let hadithShown = 0;
 let hadithFiltered = [];
+let hadithParts = [];
+let selectedHadithBook = null;
+let hadithSections = {};
 
 const bnNum = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -199,22 +202,62 @@ function qiblaBearing(lat, lon){
   const y = Math.sin(dLon)*Math.cos(kaabaLat); const x = Math.cos(phi)*Math.sin(kaabaLat)-Math.sin(phi)*Math.cos(kaabaLat)*Math.cos(dLon);
   return (Math.atan2(y,x)*180/Math.PI+360)%360;
 }
+/* কম্পাস: একটাই deviceorientation লিসেনার (absolute + relative দুটো একসাথে
+   লাগালে সুই লাফায়), ফোন খাড়া ধরলে টিল্ট-সহি হেডিং, আর হালকা স্মুথিং।
+   iOS-এ webkitCompassHeading থাকলে সেটাই ব্যবহার হয় (ওটা নিজেই সঠিক হেডিং দেয়)। */
+let qiblaStatus = '';
+let compassOn = false;
+let compassLastHeading = null;
+let compassSawAbsolute = false;
+function compassHeading(alpha, beta, gamma){
+  const d = Math.PI/180;
+  const a = alpha*d, b = beta*d, g = gamma*d;
+  const sA = Math.sin(a), cA = Math.cos(a), sB = Math.sin(b), cB = Math.cos(b), sG = Math.sin(g), cG = Math.cos(g);
+  // ফোন চিত করে ধরলে উপরের কিনারা (+Y), খাড়া ধরলে ফোনের পেছন দিক (-Z) — যেটা
+  // আকাশের দিকে নয়, সেটার অনুভূমিক দিকই আসল হেডিং।
+  let ex = -sA*cB, ny = cA*cB;
+  if (Math.abs(cB) < 0.5) { ex = -(cA*sG + sA*sB*cG); ny = -(sA*sG - cA*sB*cG); }
+  if (Math.hypot(ex, ny) < 0.01) return null;
+  return (Math.atan2(ex, ny)*180/Math.PI + 360) % 360;
+}
 function updateQibla(heading=null){
   if (!$('needle') && !$('qiblaText')) return;
   const b = qiblaBearing(coords.lat, coords.lon);
-  const rot = heading === null ? b : (b-heading+360)%360;
+  let rot;
+  if (heading === null) { rot = b; compassLastHeading = null; }
+  else {
+    if (compassLastHeading === null) compassLastHeading = heading;
+    else { const d = ((heading - compassLastHeading + 540) % 360) - 180; compassLastHeading = (compassLastHeading + d*0.3 + 360) % 360; }
+    rot = (b - compassLastHeading + 360) % 360;
+  }
   if ($('needle')) $('needle').style.transform = `translate(-50%,-100%) rotate(${rot}deg)`;
-  if ($('qiblaText')) $('qiblaText').textContent = `কিবলা: ${bnNum(Math.round(b))}° · মক্কার দিক`;
+  if ($('qiblaText')) $('qiblaText').textContent = `কিবলা: ${bnNum(Math.round(b))}° · মক্কার দিক${qiblaStatus}`;
 }
 async function enableCompass(){
+  if (compassOn) return;
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       const res = await DeviceOrientationEvent.requestPermission(); if (res !== 'granted') throw new Error('permission');
     }
-    window.addEventListener('deviceorientationabsolute', e => { if (e.alpha !== null) updateQibla(360-e.alpha); });
-    window.addEventListener('deviceorientation', e => { const h = e.webkitCompassHeading ?? (e.alpha !== null ? 360-e.alpha : null); if (h !== null) updateQibla(h); });
-    if ($('qiblaText')) $('qiblaText').textContent += ' · কম্পাস চালু হয়েছে';
-  } catch { if ($('qiblaText')) $('qiblaText').textContent += ' · কম্পাস অনুমতি পাওয়া যায়নি, ডিগ্রি দেখানো হচ্ছে'; }
+    window.addEventListener('deviceorientation', (e) => {
+      let h = null;
+      if (e.webkitCompassHeading !== null && e.webkitCompassHeading !== undefined) h = e.webkitCompassHeading;
+      else if (e.alpha === null) return;
+      else {
+        if (e.absolute === true) compassSawAbsolute = true;
+        else if (compassSawAbsolute) return;
+        h = compassHeading(e.alpha, e.beta || 0, e.gamma || 0);
+      }
+      if (h !== null) updateQibla(h);
+    });
+    compassOn = true;
+    qiblaStatus = ' · কম্পাস চালু হয়েছে';
+    const cb = $('compassBtn'); if (cb) cb.textContent = 'কম্পাস চালু হয়েছে';
+    updateQibla();
+  } catch {
+    qiblaStatus = ' · কম্পাস অনুমতি পাওয়া যায়নি, ডিগ্রি দেখানো হচ্ছে';
+    updateQibla();
+  }
 }
 
 async function loadSurahList(){
@@ -279,20 +322,47 @@ const collections = { bukhari:'সহিহ বুখারি', muslim:'সহ�
 async function loadHadith(){
   if (!$('hadithList') || !$('hadithCollection')) return;
   const key = $('hadithCollection').value; $('hadithList').innerHTML = 'হাদিস লোড হচ্ছে…'; if ($('moreHadithBtn')) $('moreHadithBtn').classList.add('hidden');
+  selectedHadithBook = null; hadithParts = []; renderHadithParts();
   try {
     if (!hadithCache.has(key)) {
       const base = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
-      const [bn, ar] = await Promise.all([fetch(`${base}/ben-${key}.json`).then(r=>r.json()), fetch(`${base}/ara-${key}.json`).then(r=>r.json())]);
+      const fetchJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+      const [bn, ar] = await Promise.all([
+        fetchJson(`${base}/ben-${key}.min.json`).catch(() => fetchJson(`${base}/ben-${key}.json`)),
+        fetchJson(`${base}/ara-${key}.min.json`).catch(() => fetchJson(`${base}/ara-${key}.json`))
+      ]);
       const arMap = new Map((ar.hadiths||[]).map(h => [h.hadithnumber, h.text]));
       hadithCache.set(key, (bn.hadiths||[]).map(h => ({...h, arabic: arMap.get(h.hadithnumber)||''})));
+      hadithSections[key] = (bn.metadata && bn.metadata.sections) || {};
     }
-    filterHadith();
+    buildHadithParts();
+    renderHadithParts();
+    $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো সংকলনে খুঁজুন।</p>';
   } catch { const hl=$('hadithList'); if (hl) hl.textContent = 'হাদিস লোড করা যায়নি। পরে আবার চেষ্টা করুন।'; }
+}
+function buildHadithParts(){
+  const key = $('hadithCollection').value; const all = hadithCache.get(key) || [];
+  const counts = new Map();
+  all.forEach(h => { const b = (h.reference && h.reference.book !== undefined && h.reference.book !== null) ? h.reference.book : -1; counts.set(b, (counts.get(b) || 0) + 1); });
+  hadithParts = [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([book, count]) => ({ book, count }));
+}
+function renderHadithParts(){
+  const el = $('hadithParts'); if (!el) return;
+  if (!hadithParts.length) { el.innerHTML = ''; return; }
+  const key = $('hadithCollection').value; const secs = hadithSections[key] || {};
+  el.innerHTML = `<p class="muted" style="margin:0">পার্ট বেছে নিন — ${bnNum(hadithParts.length)}টি পার্ট</p><div class="parts-grid">` + hadithParts.map(p => {
+    const label = p.book < 0 ? 'অন্যান্য' : `পার্ট ${bnNum(p.book)}`;
+    const name = p.book >= 0 ? (secs[String(p.book)] || '') : '';
+    return `<button type="button" data-part="${p.book}" class="${selectedHadithBook === p.book ? 'active' : ''}"><strong>${label}</strong>${name ? `<br><span class="muted">${esc(name)}</span>` : ''}<br><span class="muted">${bnNum(p.count)}টি হাদিস</span></button>`;
+  }).join('') + `</div>` + (selectedHadithBook !== null ? `<button type="button" class="secondary-btn" id="allPartsBtn">← সব পার্ট দেখুন</button>` : '');
+  el.querySelectorAll('[data-part]').forEach(btn => btn.onclick = () => { selectedHadithBook = Number(btn.dataset.part); renderHadithParts(); filterHadith(); });
+  const allBtn = $('allPartsBtn'); if (allBtn) allBtn.onclick = () => { selectedHadithBook = null; renderHadithParts(); filterHadith(); $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো সংকলনে খুঁজুন।</p>'; };
 }
 function filterHadith(){
   if (!$('hadithList') || !$('hadithCollection')) return;
   const key = $('hadithCollection').value; const all = hadithCache.get(key) || []; const q = $('hadithSearch').value.trim().toLowerCase();
-  hadithFiltered = q ? all.filter(h => `${h.text} ${h.arabic} ${h.hadithnumber}`.toLowerCase().includes(q)) : all;
+  const base = selectedHadithBook === null ? all : all.filter(h => h.reference && h.reference.book === selectedHadithBook);
+  hadithFiltered = q ? base.filter(h => `${h.text} ${h.arabic} ${h.hadithnumber}`.toLowerCase().includes(q)) : base;
   hadithShown = 0; $('hadithList').innerHTML = ''; showMoreHadith();
 }
 function showMoreHadith(){
@@ -340,6 +410,50 @@ async function askAI(question){
   } catch { $('aiAnswer').textContent = 'এআই সহায়তা শীঘ্রই আসছে।'; }
 }
 
+/* থিম-মেলানো কাস্টম ড্রপডাউন — ফোনে নেটিভ সিলেক্টের খোলা তালিকাটা OS আঁকে,
+   তাই সাইটের থিমের সঙ্গে মেলে না। নেটিভ <select> DOM-এই থাকে (সব পুরোনো কোড
+   .value পড়ে), শুধু দেখতে কাস্টম বোতাম+তালিকা; বেছে নিলে select-এর value
+   বদলে 'change' ইভেন্ট ছোড়া হয়, তাই আগের আচরণ একই থাকে। */
+function syncCustomSelect(sel){
+  if (!sel) return;
+  const wrap = sel.closest('.custom-select'); if (!wrap) return;
+  const btn = wrap.querySelector('.custom-select-btn'); if (!btn) return;
+  const opt = sel.options[sel.selectedIndex];
+  btn.innerHTML = `<span>${esc(opt ? opt.textContent : '')}</span><span class="custom-select-caret">▾</span>`;
+  wrap.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('active', o.dataset.value === sel.value));
+}
+function makeCustomSelect(sel){
+  if (!sel || sel.dataset.customSelect) return;
+  sel.dataset.customSelect = '1';
+  const wrap = document.createElement('div');
+  wrap.className = 'custom-select';
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  sel.classList.add('custom-select-native');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'custom-select-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  const list = document.createElement('div');
+  list.className = 'custom-select-list';
+  list.setAttribute('role', 'listbox');
+  [...sel.options].forEach(opt => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'custom-select-option'; b.setAttribute('role', 'option');
+    b.dataset.value = opt.value; b.textContent = opt.textContent;
+    b.onclick = () => { sel.value = opt.value; sel.dispatchEvent(new Event('change', { bubbles: true })); syncCustomSelect(sel); closeList(); };
+    list.appendChild(b);
+  });
+  const closeList = () => { list.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+  btn.onclick = (e) => { e.stopPropagation(); const open = list.classList.toggle('open'); btn.setAttribute('aria-expanded', String(open)); };
+  sel.addEventListener('change', () => syncCustomSelect(sel));
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) closeList(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeList(); });
+  wrap.appendChild(btn); wrap.appendChild(list);
+  syncCustomSelect(sel);
+}
+
 function init(){
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   const reciter = $('reciterSelect');
@@ -354,6 +468,7 @@ function init(){
     divSel.onchange = () => { const v = divSel.value; if (v === 'gps') locateGPS(); else applyDivision(v); };
   }
   on('compassBtn', 'click', enableCompass);
+  makeCustomSelect($('divisionSelect')); makeCustomSelect($('reciterSelect')); makeCustomSelect($('hadithCollection'));
   on('resumeBtn', 'click', () => resumeListen(false)); on('restartBtn', 'click', () => resumeListen(true));
   on('surahSearch', 'input', e => renderSurahList(e.target.value));
   on('loadHadithBtn', 'click', loadHadith); on('hadithSearch', 'input', filterHadith); on('moreHadithBtn', 'click', showMoreHadith);
