@@ -15,6 +15,34 @@ let hadithFiltered = [];
 
 const bnNum = (n) => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// AI উত্তরে Markdown (###, **বোল্ড**, তালিকা) আসে, তাই সেটাকে নিরাপদ HTML-এ রূপান্তর করা হয়। প্রথমে HTML escape, তারপর শুধু Markdown চিহ্নগুলো বদলানো হয়, যাতে কোনো স্ক্রিপ্ট ঢুকতে না পারে।
+function mdInline(s){
+  return s
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+}
+function renderMarkdown(text){
+  const lines = String(text ?? '').split('\n');
+  let html = '', list = null;
+  const closeList = () => { if (list) { html += list === 'ol' ? '</ol>' : '</ul>'; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { closeList(); continue; }
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) { closeList(); html += `<h4>${mdInline(esc(heading[2]))}</h4>`; continue; }
+    if (/^---+$/.test(line)) { closeList(); html += '<hr>'; continue; }
+    const num = line.match(/^\d+[.)]\s+(.*)$/);
+    if (num) { if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; } html += `<li>${mdInline(esc(num[1]))}</li>`; continue; }
+    const bullet = line.match(/^[-*]\s+(.*)$/);
+    if (bullet) { if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; } html += `<li>${mdInline(esc(bullet[1]))}</li>`; continue; }
+    closeList();
+    html += `<p>${mdInline(esc(line))}</p>`;
+  }
+  closeList();
+  return html;
+}
 
 function getBookmarks(){ return store.get(KEYS.bookmarks, []); }
 function setBookmarks(v){ store.set(KEYS.bookmarks, v); renderBookmarks(); renderProgress(); }
@@ -216,7 +244,7 @@ async function askAI(question){
   try { $('aiAnswer').scrollIntoView({behavior:'smooth', block:'center'}); } catch {}
   try {
     const res = await fetch('/api/ai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q})});
-    const data = await res.json(); $('aiAnswer').textContent = data.answer || data.error || 'উত্তর পাওয়া যায়নি।';
+    const data = await res.json(); $('aiAnswer').innerHTML = renderMarkdown(data.answer || data.error || 'উত্তর পাওয়া যায়নি।');
   } catch { $('aiAnswer').textContent = 'এআই সহায়তা শীঘ্রই আসছে।'; }
 }
 
