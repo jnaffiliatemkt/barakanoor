@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var v=localStorage.getItem('islamicShikkha.theme');try{v=JSON.parse(v);}catch(e){}if(v!=='dark'&&v!=='light'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',v);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>যাকাত ক্যালকুলেটর · Baraka Noor</title>
+  <meta name="description" content="নগদ টাকা, সোনা ও রুপার যাকাত হিসাব করুন — নিসাব ও ২.৫% হারে আনুমানিক হিসাব।" />
+  <link rel="preconnect" href="https://api.alquran.cloud" />
+  <link rel="preconnect" href="https://api.aladhan.com" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#d9a441" />
+  
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html" aria-label="Baraka Noor হোম">
+      <span class="brand-logo" aria-hidden="true"></span>
+      <span><strong>Baraka Noor</strong><small>শিখুন · চর্চা · অনুশীলন</small></span>
+    </a>
+    <nav class="topnav" aria-label="প্রধান মেনু">
+      <a href="index.html" class=""><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="surah.html" class=""><span class="nav-ico" aria-hidden="true">📜</span><span>সূরা</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="tasbih.html" class=""><span class="nav-ico" aria-hidden="true">📿</span><span>তাসবিহ</span></a><a href="calendar.html" class=""><span class="nav-ico" aria-hidden="true">📅</span><span>ক্যালেন্ডার</span></a><a href="zakat.html" class="active"><span class="nav-ico" aria-hidden="true">🪙</span><span>যাকাত</span></a><a href="bookmarks.html" class=""><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="ডার্ক মোড চালু করুন" aria-pressed="false" title="ডার্ক মোড">🌙</button>
+  </header>
+  <main class="page">
+    <section class="card ai-card" style="margin-top:0"><div class="card-head"><h2>এআই সহায়তা</h2></div><p class="muted">কোনো আয়াত, হাদিস বা দোয়া বুঝতে সমস্যা হলে সহজ বাংলায় জিজ্ঞেস করুন।</p><form id="aiForm" class="ai-form"><input id="aiQuestion" type="text" placeholder="যেমন: তাহাজ্জুদ নামাজ কীভাবে পড়ব?" autocomplete="off" /><button class="primary-btn" type="submit">বুঝিয়ে দাও</button></form><div id="aiAnswer" class="ai-answer" aria-live="polite"></div></section>
+
+    <p class="muted" style="margin-top:0">নগদ টাকা, সোনা ও রুপার উপর যাকাত হিসাব করুন। যাকাতের হার ২.৫% — নিসাব পরিমাণ সম্পদ এক চন্দ্রবছর থাকলে যাকাত ফরজ হয়।</p>
+
+    <section class="section" id="zakat-calculator"><div class="section-head"><h2>যাকাত ক্যালকুলেটর</h2></div>
+      <div class="card">
+        <form id="zakatForm" class="zakat-form">
+          <div class="zakat-field"><label for="zakatCash">হাতে ও ব্যাংকে নগদ টাকা (৳)</label><input id="zakatCash" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন: ১০০০০০" /></div>
+          <div class="zakat-row">
+            <div class="zakat-field"><label for="zakatGold">সোনা (গ্রাম)</label><input id="zakatGold" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন: ১০" /></div>
+            <div class="zakat-field"><label for="zakatSilver">রুপা (গ্রাম)</label><input id="zakatSilver" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন: ৫০" /></div>
+          </div>
+          <div class="zakat-row">
+            <div class="zakat-field"><label for="zakatGoldPrice">সোনার দাম — প্রতি গ্রাম (৳)</label><input id="zakatGoldPrice" type="number" min="1" step="any" inputmode="decimal" value="16875" /><small class="muted">২২ ক্যারেট, BAJUS দোকানদর — ২৬ নভেম্বর ২০২৬। আজকের দাম অনুযায়ী বদলে নিন।</small></div>
+            <div class="zakat-field"><label for="zakatSilverPrice">রুপার দাম — প্রতি গ্রাম (৳)</label><input id="zakatSilverPrice" type="number" min="1" step="any" inputmode="decimal" value="260" /><small class="muted">২২ ক্যারেট, BAJUS দোকানদর — ২৬ নভেম্বর ২০২৬। আজকের দাম অনুযায়ী বদলে নিন।</small></div>
+          </div>
+          <div class="row gap"><button class="primary-btn" type="submit">হিসাব করুন</button><button class="secondary-btn" type="button" id="zakatReset">মুছে ফেলুন</button></div>
+        </form>
+        <div id="zakatResult" class="zakat-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="zakat-info"><div class="section-head"><h2>যাকাত সম্পর্কে জানুন</h2></div>
+      <div class="card">
+        <p><strong>নিসাব কী?</strong> নিসাব হলো যাকাত ফরজ হওয়ার সর্বনিম্ন সম্পদের পরিমাণ — ৮৫ গ্রাম সোনা অথবা ৫৯৫ গ্রাম রুপার মূল্যের সমান সম্পদ। এই ক্যালকুলেটরে দুটি নিসাবই দেখানো হয়।</p>
+        <p><strong>কোন নিসাব ধরা হয়েছে?</strong> এখানে রুপার নিসাব (যা অঙ্কে কম) পূরণ হলেই যাকাত হিসাব করা হয় — বাংলাদেশে হানাফি মতে সাধারণত এটাই ধরা হয়, কারণ এতে গরিবের উপকার বেশি হয়। তবে এ বিষয়ে আলেমদের মধ্যে মতভেদ আছে।</p>
+        <p><strong>কী কী ধরা হয়েছে?</strong> এই হিসাব শুধু নগদ টাকা, সোনা ও রুপার জন্য। ব্যবসার পণ্য, গবাদি পশু, জমি বা অন্য সম্পদের যাকাত এখানে ধরা হয়নি।</p>
+        <p><strong>এক চন্দ্রবছর:</strong> নিসাব পরিমাণ সম্পদ এক চন্দ্রবছর (হিজরি বছর) আপনার কাছে থাকলে তবেই যাকাত ফরজ হয়।</p>
+        <p class="muted">এটি একটি আনুমানিক হিসাব। সোনা-রুপার দাম প্রতিদিন বদলায়, তাই হিসাবের আগে আজকের দাম মিলিয়ে নিন। চূড়ান্ত সিদ্ধান্তের জন্য একজন আলেমের সঙ্গে পরামর্শ করুন।</p>
+      </div>
+    </section>
+
+  </main>
+<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="surah.html" class="">সূরা</a><a href="dua.html" class="">দোয়া</a><a href="tasbih.html" class="">তাসবিহ</a><a href="zakat.html" class="active">যাকাত</a><a href="bookmarks.html" class="">বুকমার্ক</a></nav>
+  <footer>Baraka Noor · নামাজ, কুরআন, হাদিস ও দোয়া শেখার জন্য</footer>
+  <script src="app.js" defer></script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script>
+  (function () {
+    'use strict';
+    var BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+    var GOLD_NISAB_GRAMS = 85;
+    var SILVER_NISAB_GRAMS = 595;
+    var ZAKAT_RATE = 0.025;
+    var DEFAULT_GOLD_PRICE = 16875;
+    var DEFAULT_SILVER_PRICE = 260;
+
+    function toBn(s) {
+      return String(s).replace(/\d/g, function (d) { return BN_DIGITS[+d]; });
+    }
+    function fmtTaka(n) {
+      return toBn(Math.round(n).toLocaleString('en-US'));
+    }
+    function fmtNum(n) {
+      var v = Math.round(n * 100) / 100;
+      return toBn(v.toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    }
+    function readNum(id) {
+      var v = parseFloat(document.getElementById(id).value);
+      return isNaN(v) ? 0 : v;
+    }
+    function calc(cash, gold, silver, goldPrice, silverPrice) {
+      var goldValue = gold * goldPrice;
+      var silverValue = silver * silverPrice;
+      var total = cash + goldValue + silverValue;
+      var goldNisab = GOLD_NISAB_GRAMS * goldPrice;
+      var silverNisab = SILVER_NISAB_GRAMS * silverPrice;
+      var due = total >= silverNisab;
+      return {
+        goldValue: goldValue,
+        silverValue: silverValue,
+        total: total,
+        goldNisab: goldNisab,
+        silverNisab: silverNisab,
+        due: due,
+        zakat: due ? Math.round(total * ZAKAT_RATE) : 0
+      };
+    }
+    function render() {
+      var cash = readNum('zakatCash');
+      var gold = readNum('zakatGold');
+      var silver = readNum('zakatSilver');
+      var goldPrice = readNum('zakatGoldPrice');
+      var silverPrice = readNum('zakatSilverPrice');
+      var box = document.getElementById('zakatResult');
+      if (cash < 0 || gold < 0 || silver < 0) {
+        box.innerHTML = '<div class="zakat-verdict"><p>অনুগ্রহ করে সব ঘরে শূন্য বা ধনাত্মক সংখ্যা লিখুন।</p></div>';
+        return;
+      }
+      if (goldPrice <= 0 || silverPrice <= 0) {
+        box.innerHTML = '<div class="zakat-verdict"><p>সোনা ও রুপার দাম শূন্যের বেশি হতে হবে।</p></div>';
+        return;
+      }
+      var r = calc(cash, gold, silver, goldPrice, silverPrice);
+      var html = '';
+      html += '<div class="zakat-line"><span>নগদ টাকা</span><span>৳ ' + fmtTaka(cash) + '</span></div>';
+      html += '<div class="zakat-line"><span>সোনার মূল্য (' + fmtNum(gold) + ' গ্রাম × ৳ ' + fmtTaka(goldPrice) + ')</span><span>৳ ' + fmtTaka(r.goldValue) + '</span></div>';
+      html += '<div class="zakat-line"><span>রুপার মূল্য (' + fmtNum(silver) + ' গ্রাম × ৳ ' + fmtTaka(silverPrice) + ')</span><span>৳ ' + fmtTaka(r.silverValue) + '</span></div>';
+      html += '<div class="zakat-line total"><span>মোট যাকাতযোগ্য সম্পদ</span><span>৳ ' + fmtTaka(r.total) + '</span></div>';
+      html += '<div class="zakat-line"><span>সোনার নিসাব (৮৫ গ্রাম)</span><span>৳ ' + fmtTaka(r.goldNisab) + (r.total >= r.goldNisab ? ' · পৌঁছেছে' : ' · পৌঁছায়নি') + '</span></div>';
+      html += '<div class="zakat-line"><span>রুপার নিসাব (৫৯৫ গ্রাম)</span><span>৳ ' + fmtTaka(r.silverNisab) + (r.total >= r.silverNisab ? ' · পৌঁছেছে' : ' · পৌঁছায়নি') + '</span></div>';
+      if (r.due) {
+        html += '<div class="zakat-verdict due"><p>আপনার যাকাত ফরজ হয়েছে।</p><p class="zakat-amount">যাকাত: ৳ ' + fmtTaka(r.zakat) + '</p><p class="muted">মোট সম্পদের ২.৫% · আনুমানিক হিসাব</p></div>';
+      } else {
+        html += '<div class="zakat-verdict"><p>আপনার উপর যাকাত ফরজ হয়নি — মোট সম্পদ নিসাবের (৳ ' + fmtTaka(r.silverNisab) + ') নিচে আছে।</p><p class="muted">আনুমানিক হিসাব · চূড়ান্ত সিদ্ধান্তের জন্য আলেমের সঙ্গে পরামর্শ করুন।</p></div>';
+      }
+      box.innerHTML = html;
+    }
+    var form = document.getElementById('zakatForm');
+    var shown = false;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      shown = true;
+      render();
+      document.getElementById('zakatResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    form.addEventListener('input', function () { if (shown) render(); });
+    document.getElementById('zakatReset').addEventListener('click', function () {
+      form.reset();
+      document.getElementById('zakatGoldPrice').value = DEFAULT_GOLD_PRICE;
+      document.getElementById('zakatSilverPrice').value = DEFAULT_SILVER_PRICE;
+      document.getElementById('zakatResult').innerHTML = '';
+      shown = false;
+    });
+  })();
+  </script>
+</body>
+</html>

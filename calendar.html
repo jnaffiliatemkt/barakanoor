@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var v=localStorage.getItem('islamicShikkha.theme');try{v=JSON.parse(v);}catch(e){}if(v!=='dark'&&v!=='light'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',v);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>হিজরি ক্যালেন্ডার · Baraka Noor</title>
+  <meta name="description" content="হিজরি ক্যালেন্ডার — বর্তমান হিজরি মাস, রমজান, ঈদ, শবে বরাত, শবে মিরাজ ও আশুরার তারিখ, সেহরি ও ইফতারের সময়।" />
+  <link rel="preconnect" href="https://api.alquran.cloud" />
+  <link rel="preconnect" href="https://api.aladhan.com" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#d9a441" />
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html" aria-label="Baraka Noor হোম">
+      <span class="brand-logo" aria-hidden="true"></span>
+      <span><strong>Baraka Noor</strong><small>শিখুন · চর্চা · অনুশীলন</small></span>
+    </a>
+    <nav class="topnav" aria-label="প্রধান মেনু">
+      <a href="index.html" class=""><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="surah.html" class=""><span class="nav-ico" aria-hidden="true">📜</span><span>সূরা</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="tasbih.html" class=""><span class="nav-ico" aria-hidden="true">📿</span><span>তাসবিহ</span></a><a href="calendar.html" class="active"><span class="nav-ico" aria-hidden="true">📅</span><span>ক্যালেন্ডার</span></a><a href="zakat.html" class=""><span class="nav-ico" aria-hidden="true">🪙</span><span>যাকাত</span></a><a href="bookmarks.html" class=""><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="ডার্ক মোড চালু করুন" aria-pressed="false" title="ডার্ক মোড">🌙</button>
+  </header>
+  <main class="page">
+    <section class="card ai-card" style="margin-top:0"><div class="card-head"><h2>এআই সহায়তা</h2></div><p class="muted">কোনো আয়াত, হাদিস বা দোয়া বুঝতে সমস্যা হলে সহজ বাংলায় জিজ্ঞেস করুন।</p><form id="aiForm" class="ai-form"><input id="aiQuestion" type="text" placeholder="যেমন: তাহাজ্জুদ নামাজ কীভাবে পড়ব?" autocomplete="off" /><button class="primary-btn" type="submit">বুঝিয়ে দাও</button></form><div id="aiAnswer" class="ai-answer" aria-live="polite"></div></section>
+
+    <section class="section">
+      <div class="section-head"><h2>হিজরি ক্যালেন্ডার</h2></div>
+      <p class="muted" id="todayLine" style="margin-top:0">আজকের তারিখ লোড হচ্ছে…</p>
+      <noscript><p>ক্যালেন্ডার দেখতে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <div class="cal-nav">
+          <button class="secondary-btn" id="prevMonth" type="button" aria-label="আগের মাস">‹ আগের মাস</button>
+          <h3 class="cal-title" id="calTitle">লোড হচ্ছে…</h3>
+          <button class="secondary-btn" id="nextMonth" type="button" aria-label="পরের মাস">পরের মাস ›</button>
+        </div>
+        <p class="muted" id="calRange" style="text-align:center;margin-top:0"></p>
+        <div class="cal-grid" id="calGrid" aria-label="হিজরি মাসের ক্যালেন্ডার"></div>
+        <p class="muted" id="calStatus" style="text-align:center"></p>
+        <p style="text-align:center;margin-bottom:0"><button class="ghost-btn" id="todayBtn" type="button">আজকের মাসে ফিরুন</button></p>
+        <p class="cal-note">দ্রষ্টব্য: হিজরি তারিখ চাঁদ দেখার উপর নির্ভরশীল। এখানে Aladhan-এর হিসাবভিত্তিক ক্যালেন্ডার অনুযায়ী তারিখ দেখানো হচ্ছে; চাঁদ দেখা সাপেক্ষে তারিখ এক দিন এদিক-ওদিক হতে পারে।</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <div class="card-head"><h2>রমজান: সেহরি ও ইফতার (ঢাকা)</h2></div>
+        <div id="ramadanBody"><p class="muted">লোড হচ্ছে…</p></div>
+        <p class="cal-note">ঢাকার সময় — করাচি পদ্ধতি (ফজর/ইশা ১৮°) ও হানাফি আসর, ইসলামিক ফাউন্ডেশন বাংলাদেশের অনুসরণে। সেহরির শেষ সময় ফজরের ওয়াক্ত, ইফতার মাগরিবের ওয়াক্ত।</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="card">
+        <div class="card-head"><h2>আসন্ন ইসলামিক তারিখ</h2></div>
+        <div id="eventsBody" class="event-list"><p class="muted">লোড হচ্ছে…</p></div>
+        <p class="cal-note">সব তারিখ Aladhan থেকে সরাসরি নেওয়া। চাঁদ দেখা সাপেক্ষে এক দিন এদিক-ওদিক হতে পারে।</p>
+      </div>
+    </section>
+
+  </main>
+<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="surah.html" class="">সূরা</a><a href="calendar.html" class="active">ক্যালেন্ডার</a><a href="dua.html" class="">দোয়া</a><a href="tasbih.html" class="">তাসবিহ</a><a href="bookmarks.html" class="">বুকমার্ক</a></nav>
+  <footer>Baraka Noor · নামাজ, কুরআন, হাদিস ও দোয়া শেখার জন্য</footer>
+  <script src="app.js" defer></script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* হিজরি ক্যালেন্ডার — সম্পূর্ণ স্বয়ংসম্পূর্ণ; app.js-এর উপর নির্ভর করে না।
+       সব তারিখ Aladhan API থেকে সরাসরি নেওয়া হয়; কোনো তারিখ কোডে লেখা নেই। */
+    var API = 'https://api.aladhan.com/v1';
+    var LAT = 23.8103, LON = 90.4125; /* ঢাকা */
+    var BN = '০১২৩৪৫৬৭৮৯';
+    function bn(v) { return String(v).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+    function el(id) { return document.getElementById(id); }
+
+    var HIJRI_MONTHS = { 1: 'মুহাররম', 2: 'সফর', 3: 'রবিউল আউয়াল', 4: 'রবিউস সানি', 5: 'জমাদিউল আউয়াল', 6: 'জমাদিউস সানি', 7: 'রজব', 8: 'শাবান', 9: 'রমজান', 10: 'শাওয়াল', 11: 'জিলকদ', 12: 'জিলহজ' };
+    var GREG_MONTHS = { 1: 'জানুয়ারি', 2: 'ফেব্রুয়ারি', 3: 'মার্চ', 4: 'এপ্রিল', 5: 'মে', 6: 'জুন', 7: 'জুলাই', 8: 'আগস্ট', 9: 'সেপ্টেম্বর', 10: 'অক্টোবর', 11: 'নভেম্বর', 12: 'ডিসেম্বর' };
+    var WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    var WEEKDAYS_SHORT = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র']; /* শনিবার থেকে শুরু (বাংলাদেশ) */
+
+    var EVENTS = [
+      { name: 'শবে মিরাজ', note: '২৭ রজব', month: 7, day: 27 },
+      { name: 'শবে বরাত', note: '১৫ শাবান', month: 8, day: 15 },
+      { name: 'রমজান শুরু', note: '১ রমজান', month: 9, day: 1 },
+      { name: 'ঈদুল ফিতর', note: '১ শাওয়াল', month: 10, day: 1 },
+      { name: 'ঈদুল আজহা', note: '১০ জিলহজ', month: 12, day: 10 },
+      { name: 'আশুরা', note: '১০ মুহাররম', month: 1, day: 10 }
+    ];
+
+    var ERR_HTML = 'তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে <button class="text-link" type="button" data-retry="1">আবার চেষ্টা করুন</button>।';
+
+    var monthCache = {};
+    var todayHijri = null; /* {y, m, d} */
+    var todayDate = null;  /* Date, স্থানীয় সময়ে আজকের দিনের শুরু */
+    var view = { y: 0, m: 0 };
+    var loadingMonth = false;
+    var eventKeys = {};   /* 'বছর-মাস-দিন' -> সত্য (ক্যালেন্ডারে সোনালি বিন্দু দেখাতে) */
+    var resolvedEvents = null;
+
+    function dmy(d) {
+      var dd = d.getDate(), mm = d.getMonth() + 1, yy = d.getFullYear();
+      return (dd < 10 ? '0' + dd : '' + dd) + '-' + (mm < 10 ? '0' + mm : '' + mm) + '-' + yy;
+    }
+    function parseDMY(s) {
+      var p = s.split('-');
+      return new Date(+p[2], +p[1] - 1, +p[0]);
+    }
+    function fmtGreg(d) { return bn(d.getDate()) + ' ' + GREG_MONTHS[d.getMonth() + 1] + ' ' + bn(d.getFullYear()); }
+    function fmtGregFull(d) { return WEEKDAYS[d.getDay()] + ', ' + fmtGreg(d); }
+    function fmtHijri(y, m, d) { return bn(d) + ' ' + HIJRI_MONTHS[m] + ' ' + bn(y) + ' হিজরি'; }
+    function cleanTime(t) { return bn(String(t).split(' ')[0]); }
+    function daysUntil(g) { return Math.round((g.getTime() - todayDate.getTime()) / 86400000); }
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function fetchJson(url) {
+      return fetch(url).then(function (res) {
+        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        return res.json();
+      }).then(function (json) {
+        if (!json || json.code !== 200 || !json.data) { throw new Error('API code ' + (json && json.code)); }
+        return json.data;
+      });
+    }
+
+    function getHijriMonth(y, m) {
+      var key = y + '-' + m;
+      if (!monthCache[key]) {
+        monthCache[key] = fetchJson(API + '/hijriCalendar/' + y + '/' + m +
+          '?latitude=' + LAT + '&longitude=' + LON + '&method=1&school=1');
+      }
+      return monthCache[key];
+    }
+
+    function getTodayHijri() {
+      var now = new Date();
+      todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return fetchJson(API + '/gToH/' + dmy(now)).then(function (data) {
+        var h = data.hijri;
+        todayHijri = { y: +h.year, m: +h.month.number, d: +h.day };
+        view = { y: todayHijri.y, m: todayHijri.m };
+        el('todayLine').textContent = 'আজ ' + fmtHijri(todayHijri.y, todayHijri.m, todayHijri.d) +
+          ' · ' + fmtGregFull(now);
+      });
+    }
+
+    function renderMonth() {
+      var y = view.y, m = view.m;
+      if (loadingMonth) { return Promise.resolve(); }
+      loadingMonth = true;
+      el('calTitle').textContent = HIJRI_MONTHS[m] + ' ' + bn(y) + ' হিজরি';
+      el('calRange').textContent = 'লোড হচ্ছে…';
+      el('calStatus').textContent = '';
+      return getHijriMonth(y, m).then(function (days) {
+        var firstGreg = parseDMY(days[0].date.gregorian.date);
+        var lastGreg = parseDMY(days[days.length - 1].date.gregorian.date);
+        el('calRange').textContent = fmtGreg(firstGreg) + ' – ' + fmtGreg(lastGreg);
+        var html = '';
+        var i;
+        for (i = 0; i < 7; i++) { html += '<div class="cal-weekday">' + WEEKDAYS_SHORT[i] + '</div>'; }
+        var offset = (firstGreg.getDay() + 1) % 7; /* শনিবার-প্রথম গ্রিড */
+        for (i = 0; i < offset; i++) { html += '<div class="cal-cell blank" aria-hidden="true"></div>'; }
+        days.forEach(function (day) {
+          var h = day.date.hijri;
+          var hd = +h.day;
+          var isToday = todayHijri && y === todayHijri.y && m === todayHijri.m && hd === todayHijri.d;
+          var g = parseDMY(day.date.gregorian.date);
+          var key = y + '-' + m + '-' + hd;
+          var cls = 'cal-cell' + (isToday ? ' today' : '') + (eventKeys[key] ? ' has-event' : '');
+          html += '<div class="' + cls + '"' + (isToday ? ' aria-label="আজ"' : '') + '>' +
+            '<span class="h-day">' + bn(hd) + '</span>' +
+            '<span class="g-day">' + bn(g.getDate()) + '</span>' +
+            (eventKeys[key] ? '<span class="ev-dot" aria-hidden="true"></span>' : '') +
+            '</div>';
+        });
+        el('calGrid').innerHTML = html;
+        el('calStatus').textContent = '';
+      }).catch(function () {
+        el('calStatus').innerHTML = ERR_HTML;
+      }).then(function () { loadingMonth = false; });
+    }
+
+    function shiftMonth(delta) {
+      var m = view.m + delta, y = view.y;
+      if (m < 1) { m = 12; y -= 1; }
+      if (m > 12) { m = 1; y += 1; }
+      view = { y: y, m: m };
+      renderMonth();
+    }
+
+    /* একটি ইভেন্টের পরবর্তী আগমন খুঁজুন: চলতি হিজরি বছরে তারিখ পেরিয়ে গেলে পরের বছর নিন। */
+    function resolveEvent(ev) {
+      return getHijriMonth(todayHijri.y, ev.month).then(function (days) {
+        var day = days[ev.day - 1];
+        var g = parseDMY(day.date.gregorian.date);
+        var hy = todayHijri.y;
+        if (g.getTime() < todayDate.getTime()) {
+          return getHijriMonth(todayHijri.y + 1, ev.month).then(function (days2) {
+            var day2 = days2[ev.day - 1];
+            return { ev: ev, hy: todayHijri.y + 1, day: day2, g: parseDMY(day2.date.gregorian.date), monthData: days2 };
+          });
+        }
+        return { ev: ev, hy: hy, day: day, g: g, monthData: days };
+      });
+    }
+
+    function countdownLabel(g) {
+      var n = daysUntil(g);
+      if (n === 0) { return 'আজ'; }
+      if (n === 1) { return 'আগামীকাল'; }
+      return 'আরও ' + bn(n) + ' দিন বাকি';
+    }
+
+    function renderEvents(list) {
+      list.sort(function (a, b) { return a.g.getTime() - b.g.getTime(); });
+      resolvedEvents = list;
+      var html = '';
+      list.forEach(function (r) {
+        eventKeys[r.hy + '-' + r.ev.month + '-' + r.ev.day] = true;
+        html += '<div class="event-item"><div>' +
+          '<p class="event-name"><strong>' + esc(r.ev.name) + '</strong></p>' +
+          '<p class="event-date">' + fmtHijri(r.hy, r.ev.month, r.ev.day) + ' · ' + fmtGregFull(r.g) + '</p>' +
+          '</div><span class="event-count">' + countdownLabel(r.g) + '</span></div>';
+      });
+      el('eventsBody').innerHTML = html;
+      renderMonth(); /* ইভেন্টের সোনালি বিন্দুসহ গ্রিড আবার আঁকুন */
+    }
+
+    function renderRamadan() {
+      var body = el('ramadanBody');
+      if (todayHijri.m === 9) {
+        /* রমজান চলছে: আজকের সেহরি/ইফতার দেখান */
+        return getHijriMonth(todayHijri.y, 9).then(function (days) {
+          var row = days[todayHijri.d - 1];
+          var g = parseDMY(row.date.gregorian.date);
+          body.innerHTML =
+            '<p style="margin-top:0"><strong>রমজান চলছে</strong> — আজ ' + bn(todayHijri.d) + ' রমজান ' + bn(todayHijri.y) + ' হিজরি (' + fmtGregFull(g) + ')</p>' +
+            '<div class="time-row">' +
+            '<div class="time-box"><div class="t-label">সেহরির শেষ সময় (ফজর)</div><div class="t-value">' + cleanTime(row.timings.Fajr) + '</div></div>' +
+            '<div class="time-box"><div class="t-label">ইফতার (মাগরিব)</div><div class="t-value">' + cleanTime(row.timings.Maghrib) + '</div></div>' +
+            '</div>';
+        });
+      }
+      /* আসন্ন রমজান: ১ রমজানের সেহরি/ইফতার দেখান */
+      var upcoming = null;
+      if (resolvedEvents) {
+        resolvedEvents.forEach(function (r) { if (r.ev.month === 9) { upcoming = r; } });
+      }
+      if (!upcoming) { return Promise.resolve(); }
+      var row = upcoming.monthData[0]; /* ১ রমজান */
+      body.innerHTML =
+        '<p style="margin-top:0"><strong>আসন্ন রমজান</strong> — ১ রমজান ' + bn(upcoming.hy) + ' হিজরি (' + fmtGregFull(upcoming.g) + ') · ' + countdownLabel(upcoming.g) + '</p>' +
+        '<div class="time-row">' +
+        '<div class="time-box"><div class="t-label">সেহরির শেষ সময় (ফজর)</div><div class="t-value">' + cleanTime(row.timings.Fajr) + '</div></div>' +
+        '<div class="time-box"><div class="t-label">ইফতার (মাগরিব)</div><div class="t-value">' + cleanTime(row.timings.Maghrib) + '</div></div>' +
+        '</div>' +
+        '<p class="muted" style="margin-bottom:0">উপরের সময় ১ রমজানের; প্রতিদিনের সময় কিছুটা বদলায়।</p>';
+      return Promise.resolve();
+    }
+
+    function init() {
+      resolvedEvents = null;
+      eventKeys = {};
+      el('eventsBody').innerHTML = '<p class="muted">লোড হচ্ছে…</p>';
+      el('ramadanBody').innerHTML = '<p class="muted">লোড হচ্ছে…</p>';
+      getTodayHijri()
+        .then(function () { return renderMonth(); })
+        .then(function () {
+          return Promise.all(EVENTS.map(resolveEvent));
+        })
+        .then(function (list) {
+          renderEvents(list);
+          return renderRamadan();
+        })
+        .catch(function () {
+          el('todayLine').textContent = 'আজকের তারিখ লোড করা যায়নি।';
+          el('calStatus').innerHTML = ERR_HTML;
+          el('eventsBody').innerHTML = '<p class="muted">' + ERR_HTML + '</p>';
+          el('ramadanBody').innerHTML = '<p class="muted">' + ERR_HTML + '</p>';
+        });
+    }
+
+    el('prevMonth').addEventListener('click', function () { shiftMonth(-1); });
+    el('nextMonth').addEventListener('click', function () { shiftMonth(1); });
+    el('todayBtn').addEventListener('click', function () {
+      if (todayHijri) { view = { y: todayHijri.y, m: todayHijri.m }; renderMonth(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('data-retry')) { init(); }
+    });
+
+    init();
+  })();
+  </script>
+</body>
+</html>

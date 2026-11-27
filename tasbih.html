@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <script>(function(){try{var v=localStorage.getItem('islamicShikkha.theme');try{v=JSON.parse(v);}catch(e){}if(v!=='dark'&&v!=='light'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',v);}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>তাসবিহ · Baraka Noor</title>
+  <meta name="description" content="তাসবিহ কাউন্টার — সুবহানাল্লাহ, আলহামদুলিল্লাহ, আল্লাহু আকবার ও নিজের জিকির গুনুন।" />
+  <link rel="preconnect" href="https://api.alquran.cloud" />
+  <link rel="preconnect" href="https://api.aladhan.com" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#d9a441" />
+  
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="index.html" aria-label="Baraka Noor হোম">
+      <span class="brand-logo" aria-hidden="true"></span>
+      <span><strong>Baraka Noor</strong><small>শিখুন · চর্চা · অনুশীলন</small></span>
+    </a>
+    <nav class="topnav" aria-label="প্রধান মেনু">
+      <a href="index.html" class=""><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="surah.html" class=""><span class="nav-ico" aria-hidden="true">📜</span><span>সূরা</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="tasbih.html" class="active"><span class="nav-ico" aria-hidden="true">📿</span><span>তাসবিহ</span></a><a href="calendar.html" class=""><span class="nav-ico" aria-hidden="true">📅</span><span>ক্যালেন্ডার</span></a><a href="zakat.html" class=""><span class="nav-ico" aria-hidden="true">🪙</span><span>যাকাত</span></a><a href="bookmarks.html" class=""><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="ডার্ক মোড চালু করুন" aria-pressed="false" title="ডার্ক মোড">🌙</button>
+  </header>
+  <main class="page">
+    <section class="card ai-card" style="margin-top:0"><div class="card-head"><h2>এআই সহায়তা</h2></div><p class="muted">কোনো আয়াত, হাদিস বা দোয়া বুঝতে সমস্যা হলে সহজ বাংলায় জিজ্ঞেস করুন।</p><form id="aiForm" class="ai-form"><input id="aiQuestion" type="text" placeholder="যেমন: তাহাজ্জুদ নামাজ কীভাবে পড়ব?" autocomplete="off" /><button class="primary-btn" type="submit">বুঝিয়ে দাও</button></form><div id="aiAnswer" class="ai-answer" aria-live="polite"></div></section>
+
+    <p class="muted" style="margin-top:0">প্রতিটি জিকির ৩৩ বার করে এক চক্র। বড় বোতামে চাপ দিয়ে গুনুন — আজকের গণনা ফোনে সংরক্ষিত থাকবে।</p>
+
+    <section class="section" id="dhikr-choices"><div class="section-head"><h2>জিকির বেছে নিন</h2></div>
+      <div class="grid-cards">
+        <button type="button" class="card dhikr-choice" data-dhikr="subhanallah"><p class="dua-ar">سُبْحَانَ اللَّهِ</p><span class="dhikr-name">সুবহানাল্লাহ</span><p class="muted dhikr-meta" data-rounds-for="subhanallah"></p></button>
+        <button type="button" class="card dhikr-choice" data-dhikr="alhamdulillah"><p class="dua-ar">الْحَمْدُ لِلَّهِ</p><span class="dhikr-name">আলহামদুলিল্লাহ</span><p class="muted dhikr-meta" data-rounds-for="alhamdulillah"></p></button>
+        <button type="button" class="card dhikr-choice" data-dhikr="allahuakbar"><p class="dua-ar">اللَّهُ أَكْبَرُ</p><span class="dhikr-name">আল্লাহু আকবার</span><p class="muted dhikr-meta" data-rounds-for="allahuakbar"></p></button>
+      </div>
+    </section>
+
+    <section class="section" id="tasbih-counter"><div class="section-head"><h2>তাসবিহ</h2></div>
+      <div class="card tasbih-counter">
+        <p class="dua-ar" id="tasbihArabic">سُبْحَانَ اللَّهِ</p>
+        <h3 id="tasbihName">সুবহানাল্লাহ</h3>
+        <button type="button" class="tasbih-circle" id="tasbihTap" aria-label="গুনুন"><span class="tasbih-count" id="tasbihCount">০</span><span class="tasbih-tap-label">গুনুন</span></button>
+        <p id="tasbihRound">এই চক্রে: ০ / ৩৩</p>
+        <p class="muted" id="tasbihMsg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section" id="custom-dhikr"><div class="section-head"><h2>নিজের জিকির</h2></div>
+      <div class="card">
+        <p class="muted" style="margin-top:0">নিজের পছন্দের যেকোনো জিকির লিখে গুনতে পারেন — নিজের জিকিরের কোনো ৩৩ বারের সীমা নেই।</p>
+        <form id="customDhikrForm" class="ai-form"><input id="customDhikrInput" class="tasbih-input" type="text" placeholder="যেমন: লা ইলাহা ইল্লাল্লাহ" autocomplete="off" /><button class="primary-btn" type="submit">এই জিকির গুনুন</button></form>
+        <p class="muted" id="customDhikrStatus"></p>
+      </div>
+    </section>
+
+    <section class="section" id="daily-target"><div class="section-head"><h2>আজকের লক্ষ্য</h2></div>
+      <div class="card">
+        <div class="row gap wrap"><label for="tasbihTarget">দৈনিক লক্ষ্য:</label><input id="tasbihTarget" class="tasbih-target" type="number" min="1" max="10000" step="1" value="100" inputmode="numeric" /><span class="muted">বার</span></div>
+        <div class="progress-row"><div class="bar"><i id="tasbihBar" style="width:0%"></i></div></div>
+        <p id="tasbihDaily">আজকের মোট: ০ / ১০০</p>
+        <p class="muted" id="tasbihTargetMsg" aria-live="polite"></p>
+        <button type="button" class="secondary-btn" id="tasbihReset">আজকের গণনা রিসেট করুন</button>
+      </div>
+    </section>
+
+  </main>
+<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="surah.html" class="">সূরা</a><a href="dua.html" class="">দোয়া</a><a href="tasbih.html" class="active">তাসবিহ</a><a href="bookmarks.html" class="">বুকমার্ক</a></nav>
+  <footer>Baraka Noor · নামাজ, কুরআন, হাদিস ও দোয়া শেখার জন্য</footer>
+  <script src="app.js" defer></script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
+  <script>
+  (function () {
+    'use strict';
+    var KEY = 'islamicShikkha.tasbih';
+    var ROUND = 33;
+    var PRESETS = {
+      subhanallah: { bn: 'সুবহানাল্লাহ', ar: 'سُبْحَانَ اللَّهِ' },
+      alhamdulillah: { bn: 'আলহামদুলিল্লাহ', ar: 'الْحَمْدُ لِلَّهِ' },
+      allahuakbar: { bn: 'আল্লাহু আকবার', ar: 'اللَّهُ أَكْبَرُ' }
+    };
+    var BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+
+    function bn(n) {
+      return String(n).replace(/\d/g, function (d) { return BN_DIGITS[Number(d)]; });
+    }
+    function todayStr() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1);
+      var day = String(d.getDate());
+      return d.getFullYear() + '-' + (m.length < 2 ? '0' + m : m) + '-' + (day.length < 2 ? '0' + day : day);
+    }
+    function defaultState() {
+      return {
+        date: todayStr(),
+        selected: 'subhanallah',
+        customText: '',
+        counts: { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0, custom: 0 },
+        target: 100
+      };
+    }
+    function load() {
+      var state = defaultState();
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) { return state; }
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.selected === 'string' && (PRESETS[saved.selected] || saved.selected === 'custom')) {
+            state.selected = saved.selected;
+          }
+          if (typeof saved.customText === 'string') { state.customText = saved.customText; }
+          if (saved.counts && typeof saved.counts === 'object') {
+            Object.keys(state.counts).forEach(function (k) {
+              var v = Number(saved.counts[k]);
+              if (isFinite(v) && v > 0) { state.counts[k] = Math.floor(v); }
+            });
+          }
+          var t = Number(saved.target);
+          if (isFinite(t) && t >= 1 && t <= 10000) { state.target = Math.floor(t); }
+          // নতুন দিন শুরু হলে শুধু আজকের গণনা শূন্য হবে; লক্ষ্য ও পছন্দ থেকে যাবে।
+          if (saved.date !== todayStr()) {
+            state.date = todayStr();
+            state.counts = { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0, custom: 0 };
+          } else if (typeof saved.date === 'string') {
+            state.date = saved.date;
+          }
+        }
+      } catch (e) {
+        // ভাঙা সংরক্ষিত ডেটা থাকলে নতুন করে শুরু।
+      }
+      return state;
+    }
+    function save(state) {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    var state = load();
+    save(state);
+
+    var countEl = document.getElementById('tasbihCount');
+    var nameEl = document.getElementById('tasbihName');
+    var arabicEl = document.getElementById('tasbihArabic');
+    var roundEl = document.getElementById('tasbihRound');
+    var msgEl = document.getElementById('tasbihMsg');
+    var dailyEl = document.getElementById('tasbihDaily');
+    var barEl = document.getElementById('tasbihBar');
+    var targetMsgEl = document.getElementById('tasbihTargetMsg');
+    var targetInput = document.getElementById('tasbihTarget');
+    var customInput = document.getElementById('customDhikrInput');
+    var customStatusEl = document.getElementById('customDhikrStatus');
+    var resetBtn = document.getElementById('tasbihReset');
+    var tapBtn = document.getElementById('tasbihTap');
+    var resetArmed = false;
+    var resetTimer = null;
+
+    function roundsDone(n) { return Math.floor(n / ROUND); }
+    function inRound(n) {
+      if (n > 0 && n % ROUND === 0) { return ROUND; }
+      return n % ROUND;
+    }
+    function dailyTotal() {
+      return state.counts.subhanallah + state.counts.alhamdulillah + state.counts.allahuakbar + state.counts.custom;
+    }
+
+    function render() {
+      var key = state.selected;
+      var count = state.counts[key] || 0;
+      var isCustom = key === 'custom';
+      var label = isCustom ? state.customText : PRESETS[key].bn;
+      var arabic = isCustom ? state.customText : PRESETS[key].ar;
+
+      nameEl.textContent = label;
+      arabicEl.textContent = arabic;
+      arabicEl.style.direction = isCustom ? '' : 'rtl';
+      countEl.textContent = bn(count);
+      if (isCustom) {
+        roundEl.textContent = 'মোট: ' + bn(count) + ' বার';
+      } else {
+        roundEl.textContent = 'এই চক্রে: ' + bn(inRound(count)) + ' / ' + bn(ROUND) + ' · সম্পূর্ণ চক্র: ' + bn(roundsDone(count));
+      }
+
+      var choices = document.querySelectorAll('.dhikr-choice');
+      choices.forEach(function (btn) {
+        var k = btn.getAttribute('data-dhikr');
+        var c = state.counts[k] || 0;
+        var meta = btn.querySelector('[data-rounds-for]');
+        if (meta) {
+          meta.textContent = 'মোট: ' + bn(c) + ' · চক্র: ' + bn(roundsDone(c));
+        }
+        if (k === key) { btn.classList.add('selected'); }
+        else { btn.classList.remove('selected'); }
+      });
+
+      var total = dailyTotal();
+      dailyEl.textContent = 'আজকের মোট: ' + bn(total) + ' / ' + bn(state.target);
+      var pct = state.target > 0 ? Math.min(100, Math.round(total / state.target * 100)) : 0;
+      barEl.style.width = pct + '%';
+      targetMsgEl.textContent = total >= state.target
+        ? 'আলহামদুলিল্লাহ, আজকের লক্ষ্য পূরণ হয়েছে!'
+        : '';
+      if (targetInput.value !== String(state.target)) {
+        targetInput.value = String(state.target);
+      }
+      if (customInput.value !== state.customText) {
+        customInput.value = state.customText;
+      }
+      customStatusEl.textContent = isCustom
+        ? 'এখন গুনছেন: ' + state.customText
+        : (state.customText ? 'সংরক্ষিত জিকির: ' + state.customText : '');
+    }
+
+    function tap() {
+      var key = state.selected;
+      state.counts[key] = (state.counts[key] || 0) + 1;
+      var c = state.counts[key];
+      if (key !== 'custom' && c % ROUND === 0) {
+        msgEl.textContent = 'আলহামদুলিল্লাহ! এক চক্র (' + bn(ROUND) + ') সম্পূর্ণ হয়েছে।';
+      } else {
+        msgEl.textContent = '';
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (e) {}
+      }
+      save(state);
+      render();
+    }
+
+    tapBtn.addEventListener('click', tap);
+
+    document.querySelectorAll('.dhikr-choice').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.selected = btn.getAttribute('data-dhikr');
+        msgEl.textContent = '';
+        save(state);
+        render();
+      });
+    });
+
+    document.getElementById('customDhikrForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = customInput.value.trim();
+      if (!text) {
+        customStatusEl.textContent = 'প্রথমে জিকিরের লেখাটি লিখুন।';
+        return;
+      }
+      state.customText = text;
+      state.selected = 'custom';
+      msgEl.textContent = '';
+      save(state);
+      render();
+    });
+
+    targetInput.addEventListener('change', function () {
+      var v = Number(targetInput.value);
+      if (!isFinite(v) || v < 1 || v > 10000) {
+        targetInput.value = String(state.target);
+        return;
+      }
+      state.target = Math.floor(v);
+      save(state);
+      render();
+    });
+
+    resetBtn.addEventListener('click', function () {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = 'নিশ্চিত? আবার চাপুন';
+        resetTimer = setTimeout(function () {
+          resetArmed = false;
+          resetBtn.textContent = 'আজকের গণনা রিসেট করুন';
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      resetBtn.textContent = 'আজকের গণনা রিসেট করুন';
+      state.counts = { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0, custom: 0 };
+      state.date = todayStr();
+      msgEl.textContent = 'আজকের গণনা শূন্য করা হয়েছে।';
+      save(state);
+      render();
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

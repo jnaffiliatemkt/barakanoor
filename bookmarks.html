@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="utf-8" />
+  <script>(function(){try{var v=localStorage.getItem('islamicShikkha.theme');try{v=JSON.parse(v);}catch(e){}if(v!=='dark'&&v!=='light'){v=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',v);}catch(e){}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>বুকমার্ক · Baraka Noor</title>
   <meta name="description" content="আপনার বুকমার্ক ও অগ্রগতি।" />
@@ -19,8 +20,9 @@
       <span><strong>Baraka Noor</strong><small>শিখুন · চর্চা · অনুশীলন</small></span>
     </a>
     <nav class="topnav" aria-label="প্রধান মেনু">
-      <a href="index.html" class=""><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="surah.html" class=""><span class="nav-ico" aria-hidden="true">📜</span><span>সূরা</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="bookmarks.html" class="active"><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
+      <a href="index.html" class=""><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="surah.html" class=""><span class="nav-ico" aria-hidden="true">📜</span><span>সূরা</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="tasbih.html" class=""><span class="nav-ico" aria-hidden="true">📿</span><span>তাসবিহ</span></a><a href="calendar.html" class=""><span class="nav-ico" aria-hidden="true">📅</span><span>ক্যালেন্ডার</span></a><a href="zakat.html" class=""><span class="nav-ico" aria-hidden="true">🪙</span><span>যাকাত</span></a><a href="bookmarks.html" class="active"><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
     </nav>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="ডার্ক মোড চালু করুন" aria-pressed="false" title="ডার্ক মোড">🌙</button>
   </header>
   <main class="page">
     <section class="card ai-card" style="margin-top:0"><div class="card-head"><h2>এআই সহায়তা</h2></div><p class="muted">কোনো আয়াত, হাদিস বা দোয়া বুঝতে সমস্যা হলে সহজ বাংলায় জিজ্ঞেস করুন।</p><form id="aiForm" class="ai-form"><input id="aiQuestion" type="text" placeholder="যেমন: তাহাজ্জুদ নামাজ কীভাবে পড়ব?" autocomplete="off" /><button class="primary-btn" type="submit">বুঝিয়ে দাও</button></form><div id="aiAnswer" class="ai-answer" aria-live="polite"></div></section>
@@ -31,7 +33,7 @@
     <div class="card"><div id="bookmarkList" class="stack"></div></div></section>
 
   </main>
-<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="surah.html" class="">সূরা</a><a href="dua.html" class="">দোয়া</a><a href="bookmarks.html" class="active">বুকমার্ক</a></nav>
+<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="surah.html" class="">সূরা</a><a href="dua.html" class="">দোয়া</a><a href="tasbih.html" class="">তাসবিহ</a><a href="bookmarks.html" class="active">বুকমার্ক</a></nav>
   <footer>Baraka Noor · নামাজ, কুরআন, হাদিস ও দোয়া শেখার জন্য</footer>
   <script src="app.js" defer></script>
   <script>if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }</script>
