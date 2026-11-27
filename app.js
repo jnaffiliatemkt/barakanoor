@@ -3,8 +3,33 @@ const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
-const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter' };
-let coords = { lat: 23.8103, lon: 90.4125, label: 'ঢাকা ধরে দেখানো হচ্ছে' };
+const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter', division: 'islamicShikkha.division' };
+const DIVISIONS = [
+  { id:'dhaka', name:'ঢাকা', lat:23.8103, lon:90.4125 },
+  { id:'chattogram', name:'চট্টগ্রাম', lat:22.3569, lon:91.7832 },
+  { id:'khulna', name:'খুলনা', lat:22.8456, lon:89.5403 },
+  { id:'rajshahi', name:'রাজশাহী', lat:24.3745, lon:88.6042 },
+  { id:'barishal', name:'বরিশাল', lat:22.7010, lon:90.3535 },
+  { id:'sylhet', name:'সিলেট', lat:24.8949, lon:91.8687 },
+  { id:'rangpur', name:'রংপুর', lat:25.7439, lon:89.2752 },
+  { id:'mymensingh', name:'ময়মনসিংহ', lat:24.7471, lon:90.4203 },
+];
+function divisionById(id){ return DIVISIONS.find(d => d.id === id) || DIVISIONS[0]; }
+let coords = (() => { const dv = divisionById(store.get(KEYS.division, 'dhaka')); return { lat:dv.lat, lon:dv.lon, label:`${dv.name} বিভাগের সময়` }; })();
+function applyDivision(id){
+  const dv = divisionById(id); store.set(KEYS.division, dv.id);
+  coords = { lat:dv.lat, lon:dv.lon, label:`${dv.name} বিভাগের সময়` };
+  const sel = $('divisionSelect'); if (sel) sel.value = dv.id;
+  loadPrayer();
+}
+function locateGPS(){
+  if (!navigator.geolocation) { loadPrayer(); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    coords = { lat:pos.coords.latitude, lon:pos.coords.longitude, label:'আপনার অবস্থান অনুযায়ী' };
+    const sel = $('divisionSelect'); if (sel) sel.value = 'gps';
+    loadPrayer();
+  }, () => { const sel = $('divisionSelect'); if (sel) sel.value = store.get(KEYS.division, 'dhaka'); loadPrayer(); });
+}
 let prayerTimes = [];
 let surahs = [];
 let currentSurah = null;
@@ -255,13 +280,18 @@ function init(){
     reciter.value = store.get(KEYS.reciter, 'ar.alafasy');
     reciter.onchange = () => store.set(KEYS.reciter, reciter.value);
   }
-  on('locateBtn', 'click', () => navigator.geolocation?.getCurrentPosition(pos => { coords = {lat:pos.coords.latitude, lon:pos.coords.longitude, label:'আপনার অবস্থান অনুযায়ী'}; loadPrayer(); }, () => loadPrayer()));
+  on('locateBtn', 'click', locateGPS);
+  const divSel = $('divisionSelect');
+  if (divSel) {
+    divSel.value = store.get(KEYS.division, 'dhaka');
+    divSel.onchange = () => { const v = divSel.value; if (v === 'gps') locateGPS(); else applyDivision(v); };
+  }
   on('compassBtn', 'click', enableCompass);
   on('resumeBtn', 'click', () => resumeListen(false)); on('restartBtn', 'click', () => resumeListen(true));
   on('surahSearch', 'input', e => renderSurahList(e.target.value));
   on('loadHadithBtn', 'click', loadHadith); on('hadithSearch', 'input', filterHadith); on('moreHadithBtn', 'click', showMoreHadith);
   const aiForm = $('aiForm'); if (aiForm) aiForm.onsubmit = e => { e.preventDefault(); askAI(); };
-  renderLessons(); renderDuas(); renderBookmarks(); renderProgress(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000);
+  renderLessons(); renderDuas(); renderBookmarks(); renderProgress(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000); setInterval(() => { if ($('prayerList')) loadPrayer(); }, 3600000);
   // Quran page: open ?surah=&ayah= from Home resume
   const params = new URLSearchParams(location.search);
   if (params.get('surah') && $('surahReader')) {

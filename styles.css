@@ -20,3 +20,4 @@ audio{width:100%;margin-top:14px}.resume-text{font-size:20px;font-weight:400}.ai
 /* Namaz detail sections */
 .count{display:inline-block;background:linear-gradient(135deg,#b45309,#92400e);color:#fff;font-size:.8rem;padding:.15rem .6rem;border-radius:999px;vertical-align:middle;margin-left:.3rem}
  
+.division-select{flex:1;min-width:0}
