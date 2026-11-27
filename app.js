@@ -33,7 +33,7 @@ function renderMarkdown(text){
     const heading = line.match(/^(#{1,4})\s+(.*)$/);
     if (heading) { closeList(); html += `<h4>${mdInline(esc(heading[2]))}</h4>`; continue; }
     if (/^---+$/.test(line)) { closeList(); html += '<hr>'; continue; }
-    const num = line.match(/^\d+[.)]\s+(.*)$/);
+    const num = line.match(/^[\d০-৯]+[.)]\s+(.*)$/);
     if (num) { if (list !== 'ol') { closeList(); html += '<ol>'; list = 'ol'; } html += `<li>${mdInline(esc(num[1]))}</li>`; continue; }
     const bullet = line.match(/^[-*]\s+(.*)$/);
     if (bullet) { if (list !== 'ul') { closeList(); html += '<ul>'; list = 'ul'; } html += `<li>${mdInline(esc(bullet[1]))}</li>`; continue; }
