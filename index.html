@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Baraka Noor</title>
+  <title>হোম · Baraka Noor</title>
   <meta name="description" content="নামাজ শিক্ষা, কুরআন তিলাওয়াত, হাদিস, দোয়া, কিবলা ও এআই সহায়তা এক জায়গায়।" />
   <link rel="preconnect" href="https://api.alquran.cloud" />
   <link rel="preconnect" href="https://api.aladhan.com" />
@@ -11,19 +11,18 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Baraka Noor হোম">
+<header class="topbar">
+    <a class="brand" href="index.html" aria-label="Baraka Noor হোম">
       <span class="brand-mark">☪</span>
       <span><strong>Baraka Noor</strong><small>শিখুন · চর্চা · অনুশীলন</small></span>
     </a>
     <nav class="topnav" aria-label="প্রধান মেনু">
-      <a href="#home">হোম</a><a href="#quran">কুরআন</a><a href="#hadith">হাদিস</a><a href="#namaz">নামাজ</a><a href="#dua">দোয়া</a><a href="#bookmarks">বুকমার্ক</a>
+      <a href="index.html" class="active"><span class="nav-ico" aria-hidden="true">⌂</span><span>হোম</span></a><a href="quran.html" class=""><span class="nav-ico" aria-hidden="true">📖</span><span>কুরআন</span></a><a href="hadith.html" class=""><span class="nav-ico" aria-hidden="true">📚</span><span>হাদিস</span></a><a href="namaz.html" class=""><span class="nav-ico" aria-hidden="true">🕌</span><span>নামাজ</span></a><a href="dua.html" class=""><span class="nav-ico" aria-hidden="true">🤲</span><span>দোয়া</span></a><a href="bookmarks.html" class=""><span class="nav-ico" aria-hidden="true">🔖</span><span>বুকমার্ক</span></a>
     </nav>
   </header>
+  <main class="page">
 
-  <main id="home" class="page">
     <section class="date-line"><span id="todayLine">আজকের তারিখ লোড হচ্ছে…</span><span id="hijriLine"></span></section>
-
     <section class="dashboard" aria-label="ড্যাশবোর্ড">
       <article class="card prayer-card">
         <div class="card-head"><h2>নামাজের সময়</h2><button id="locateBtn" class="ghost-btn" type="button">অবস্থান</button></div>
@@ -31,25 +30,21 @@
         <div id="prayerList" class="prayer-list">লোড হচ্ছে…</div>
         <p id="nextPrayer" class="next-prayer"></p>
       </article>
-
       <article class="card qibla-card">
         <div class="card-head"><h2>কিবলা দিক</h2><button id="compassBtn" class="ghost-btn" type="button">কম্পাস চালু</button></div>
         <div class="compass" aria-label="কিবলা কম্পাস"><div id="needle" class="needle"></div><span class="north">N</span></div>
-        <p id="qiblaText" class="center">কিবলা হিসাব হচ্ছে…</p>
+        <p id="qiblaText" class="center">কিবলা: হিসাব হচ্ছে…</p>
         <p class="muted center">ফোনে কম্পাস সেন্সর থাকলে সুই ঘুরবে; না থাকলে ডিগ্রি দেখাবে।</p>
       </article>
-
       <article class="card quran-resume-card">
-        <div class="card-head"><h2>কুরআন তিলাওয়াত</h2><a class="text-link" href="#quran">সব সূরা</a></div>
+        <div class="card-head"><h2>কুরআন তিলাওয়াত</h2><a class="text-link" href="quran.html">সব সূরা</a></div>
         <p id="resumeText" class="resume-text">শেষ শোনার জায়গা পাওয়া যায়নি।</p>
         <div class="row gap">
           <button id="resumeBtn" class="primary-btn" type="button">যেখান থেকে থেমেছিলেন</button>
           <button id="restartBtn" class="secondary-btn" type="button">প্রথম থেকে শুরু করুন</button>
         </div>
-        <audio id="audio" controls preload="none"></audio>
-        <p id="nowPlaying" class="muted"></p>
+        <p class="muted" style="margin-top:12px">তিলাওয়াত কুরআন পেজে শোনা যাবে।</p>
       </article>
-
       <article class="card ai-card">
         <div class="card-head"><h2>এআই সহায়তা</h2></div>
         <p class="muted">কোনো আয়াত, হাদিস বা দোয়া বুঝতে সমস্যা হলে সহজ বাংলায় জিজ্ঞেস করুন।</p>
@@ -59,48 +54,20 @@
         </form>
         <div id="aiAnswer" class="ai-answer" aria-live="polite"></div>
       </article>
-
       <article class="card progress-card">
-        <div class="card-head"><h2>আপনার অগ্রগতি</h2><a class="text-link" href="#bookmarks">বুকমার্ক</a></div>
+        <div class="card-head"><h2>আপনার অগ্রগতি</h2><a class="text-link" href="bookmarks.html">বুকমার্ক</a></div>
         <div id="progressBox"></div>
       </article>
-
       <article class="card quick-card">
-        <div class="card-head"><h2>নামাজ শিক্ষা</h2><a class="text-link" href="#namaz">পাঠ খুলুন</a></div>
+        <div class="card-head"><h2>নামাজ শিক্ষা</h2><a class="text-link" href="namaz.html">পাঠ খুলুন</a></div>
         <div class="quick-grid">
-          <a href="#namaz">নামাজের নিয়ম</a><a href="#dua">নামাজের দোয়া</a><a href="#hadith">আজকের হাদিস</a><a href="#quran">সূরা পড়ুন</a>
+          <a href="namaz.html">নামাজের নিয়ম</a><a href="dua.html">নামাজের দোয়া</a><a href="hadith.html">আজকের হাদিস</a><a href="quran.html">সূরা পড়ুন</a>
         </div>
       </article>
     </section>
 
-    <section id="quran" class="section">
-      <div class="section-head"><h2>কুরআন</h2><label class="reciter-label">ক্বারী <select id="reciterSelect"><option value="ar.alafasy">মিশারি আলাফাসি</option><option value="ar.husary">হুসারি</option><option value="ar.minshawi">মিনশাওয়ি</option></select></label></div>
-      <div class="split">
-        <aside class="card"><input id="surahSearch" class="search" type="search" placeholder="সূরা খুঁজুন…" /><div id="surahList" class="list">সূরার তালিকা লোড হচ্ছে…</div></aside>
-        <article class="card reader"><div id="surahReader">একটি সূরা বেছে নিন।</div></article>
-      </div>
-    </section>
-
-    <section id="hadith" class="section">
-      <div class="section-head"><h2>হাদিস</h2></div>
-      <div class="card">
-        <div class="row wrap gap">
-          <select id="hadithCollection"><option value="bukhari">সহিহ বুখারি</option><option value="muslim">সহিহ মুসলিম</option><option value="abudawud">আবু দাউদ</option><option value="tirmidhi">তিরমিজি</option><option value="nasai">নাসায়ি</option><option value="ibnmajah">ইবনে মাজাহ</option></select>
-          <input id="hadithSearch" class="search grow" type="search" placeholder="বাংলা/আরবি শব্দে খুঁজুন…" />
-          <button id="loadHadithBtn" class="primary-btn" type="button">হাদিস লোড করুন</button>
-        </div>
-        <p class="muted">বড় সংকলন প্রথমবার লোড হতে একটু সময় লাগতে পারে।</p>
-        <div id="hadithList" class="stack"></div>
-        <button id="moreHadithBtn" class="secondary-btn hidden" type="button">আরও দেখুন</button>
-      </div>
-    </section>
-
-    <section id="namaz" class="section"><div class="section-head"><h2>নামাজ শিক্ষা</h2></div><div id="lessonList" class="grid-cards"></div></section>
-    <section id="dua" class="section"><div class="section-head"><h2>দোয়ার ভান্ডার</h2></div><div id="duaList" class="grid-cards"></div></section>
-    <section id="bookmarks" class="section"><div class="section-head"><h2>বুকমার্ক ও অগ্রগতি</h2></div><div class="card"><div id="bookmarkList" class="stack"></div></div></section>
   </main>
-
-  <nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="#home">হোম</a><a href="#namaz">নামাজ</a><a href="#quran">কুরআন</a><a href="#hadith">হাদিস</a><a href="#bookmarks">প্রোফাইল</a></nav>
+<nav class="bottom-nav" aria-label="মোবাইল মেনু"><a href="index.html" class="active">হোম</a><a href="quran.html" class="">কুরআন</a><a href="hadith.html" class="">হাদিস</a><a href="namaz.html" class="">নামাজ</a><a href="dua.html" class="">দোয়া</a><a href="bookmarks.html" class="">বুকমার্ক</a></nav>
   <footer>Baraka Noor · নামাজ, কুরআন, হাদিস ও দোয়া শেখার জন্য</footer>
   <script src="app.js" defer></script>
 </body>
