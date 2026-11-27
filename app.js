@@ -4,6 +4,42 @@ const store = {
   set(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 };
 const KEYS = { bookmarks: 'islamicShikkha.bookmarks', progress: 'islamicShikkha.progress', listen: 'islamicShikkha.listen', reciter: 'islamicShikkha.reciter', division: 'islamicShikkha.division', prayerPopup: 'islamicShikkha.prayerPopup', prayerTracker: 'islamicShikkha.prayerTracker', theme: 'islamicShikkha.theme' };
+/* Premium inline SVG line icons (Lucide-style) — no emoji icons in the UI */
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  bookOpen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+  mosque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c3 2 4.8 4.3 4.8 7.5H7.2C7.2 6.8 9 4.5 12 2.5Z"/><path d="M6.8 21V10h10.4v11"/><path d="M10.3 21v-3.2a1.7 1.7 0 0 1 3.4 0V21"/><path d="M3.6 21V8.5"/><path d="M2.9 8.5v-1l.7-1.2.7 1.2v1"/><path d="M20.4 21V8.5"/><path d="M19.7 8.5v-1l.7-1.2.7 1.2v1"/><path d="M2 21h20"/></svg>',
+  scroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+  beads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="3.6" r="1.15"/><circle cx="16.1" cy="5.4" r="1.15"/><circle cx="17.9" cy="9.5" r="1.15"/><circle cx="16.1" cy="13.6" r="1.15"/><circle cx="12" cy="15.4" r="1.15"/><circle cx="7.9" cy="13.6" r="1.15"/><circle cx="6.1" cy="9.5" r="1.15"/><circle cx="7.9" cy="5.4" r="1.15"/><path d="M12 16.6v3.4"/><circle cx="12" cy="21.3" r="1.1"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  coins: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>',
+  bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+  checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.8v14.4L19 12 7 4.8Z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  chevD: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+  arrowL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+  arrowD: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',
+  calculator: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 10h.01"/><path d="M12 10h.01"/><path d="M16 10h.01"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>',
+  rotateCcw: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  trendUp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+};
+function ico(n){ return ICONS[n] || ''; }
 const DIVISIONS = [
   { id:'dhaka', name:'ঢাকা', lat:23.8103, lon:90.4125 },
   { id:'chattogram', name:'চট্টগ্রাম', lat:22.3569, lon:91.7832 },
@@ -151,10 +187,10 @@ function renderPrayerTracker() {
     <p class="tracker-summary"><strong>আজ ${bnNum(today)}/৫ ওয়াক্ত</strong> · এই সপ্তাহে ${bnNum(week)}/৩৫ ওয়াক্ত</p>
     <div class="tracker-grid">${PRAYERS.map(([id, name]) => {
       const isDone = done.includes(id);
-      return `<button type="button" data-prayer="${id}" class="tracker-btn${isDone ? ' done' : ''}" aria-pressed="${isDone}"><span class="tracker-check">${isDone ? '✓' : ''}</span>${name}</button>`;
+      return `<button type="button" data-prayer="${id}" class="tracker-btn${isDone ? ' done' : ''}" aria-pressed="${isDone}"><span class="tracker-check">${isDone ? ICONS.check : ''}</span>${name}</button>`;
     }).join('')}</div>
     <div class="progress-row"><div class="bar"><i style="width:${weekPct}%"></i></div><small class="muted">এই সপ্তাহের অগ্রগতি: ${bnNum(weekPct)}%</small></div>
-    <button type="button" class="small-btn" id="clearTodayBtn">আজকেরটা মুছুন</button>`;
+    <button type="button" class="small-btn" id="clearTodayBtn">${ICONS.trash}আজকেরটা মুছুন</button>`;
   document.querySelectorAll('[data-prayer]').forEach(btn => btn.onclick = () => togglePrayer(btn.dataset.prayer));
   const clearBtn = $('clearTodayBtn');
   if (clearBtn) clearBtn.onclick = clearTodayPrayers;
@@ -162,7 +198,7 @@ function renderPrayerTracker() {
 function renderBookmarks(){
   if (!$('bookmarkList')) return;
   const list = getBookmarks();
-  $('bookmarkList').innerHTML = list.length ? list.map(x => `<div class="item"><strong>${esc(x.title)}</strong><p class="muted">${esc(x.type)}</p><p>${esc(x.note||'')}</p><button class="small-btn" data-remove-bookmark="${esc(x.id)}">বুকমার্ক সরান</button></div>`).join('') : '<p class="muted">এখনো কোনো বুকমার্ক নেই।</p>';
+  $('bookmarkList').innerHTML = list.length ? list.map(x => `<div class="item"><strong>${esc(x.title)}</strong><p class="muted">${esc(x.type)}</p><p>${esc(x.note||'')}</p><button class="small-btn" data-remove-bookmark="${esc(x.id)}">${ICONS.trash}বুকমার্ক সরান</button></div>`).join('') : '<p class="muted">এখনো কোনো বুকমার্ক নেই।</p>';
   document.querySelectorAll('[data-remove-bookmark]').forEach(btn => btn.onclick = () => setBookmarks(getBookmarks().filter(x => x.id !== btn.dataset.removeBookmark)));
 }
 
@@ -208,15 +244,15 @@ function prayerPopupEl(){
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<div class="prayer-popup-card">
-    <button type="button" class="prayer-popup-close" aria-label="বন্ধ করুন">✕</button>
-    <div class="prayer-popup-ico">🕌</div>
+    <button type="button" class="prayer-popup-close" aria-label="বন্ধ করুন">${ICONS.x}</button>
+    <div class="prayer-popup-ico">${ICONS.mosque}</div>
     <p class="prayer-popup-kicker">নামাজের সময় হয়েছে</p>
     <h3 class="prayer-popup-name"></h3>
     <p class="prayer-popup-time"></p>
     <p class="prayer-popup-msg"></p>
     <div class="row gap" style="justify-content:center;flex-wrap:wrap">
-      <button type="button" class="primary-btn prayer-popup-go">আলহামদুলিল্লাহ, পড়তে যাচ্ছি</button>
-      <button type="button" class="secondary-btn prayer-popup-snooze">৫ মিনিট পরে মনে করিয়ে দাও</button>
+      <button type="button" class="primary-btn prayer-popup-go">${ICONS.check}আলহামদুলিল্লাহ, পড়তে যাচ্ছি</button>
+      <button type="button" class="secondary-btn prayer-popup-snooze">${ICONS.clock}৫ মিনিট পরে মনে করিয়ে দাও</button>
     </div>
   </div>`;
   document.body.appendChild(el);
@@ -316,7 +352,7 @@ async function enableCompass(){
     });
     compassOn = true;
     qiblaStatus = ' · কম্পাস চালু হয়েছে';
-    const cb = $('compassBtn'); if (cb) cb.textContent = 'কম্পাস চালু হয়েছে';
+    const cb = $('compassBtn'); if (cb) cb.innerHTML = ICONS.compass + 'কম্পাস চালু হয়েছে';
     updateQibla();
   } catch {
     qiblaStatus = ' · কম্পাস অনুমতি পাওয়া যায়নি, ডিগ্রি দেখানো হচ্ছে';
@@ -345,7 +381,7 @@ async function loadSurah(num, ayahIndex=0){
     const ar = data.data[0], bn = data.data[1]; currentSurah = ar;
     currentAyahs = ar.ayahs.map((a,i) => ({...a, translation: bn.ayahs[i]?.text || ''}));
     renderSurahList($('surahSearch') ? $('surahSearch').value : '');
-    $('surahReader').innerHTML = `<h3>${bnNum(ar.number)}. ${esc(ar.englishName)} <span class="muted">${esc(ar.name)}</span></h3><div class="row gap wrap"><button class="primary-btn" id="playSurahBtn" type="button">তিলাওয়াত শুনুন</button><button class="secondary-btn" id="bookmarkSurahBtn" type="button">বুকমার্ক</button><button class="secondary-btn" id="finishSurahBtn" type="button">পড়া শেষ</button></div>` + currentAyahs.map((a,i) => `<div class="ayah" id="ayah-${i}"><p class="arabic">${esc(a.text)}</p><p class="translation"><strong>${bnNum(a.numberInSurah)}.</strong> ${esc(a.translation)}</p><div class="ayah-actions"><button class="small-btn" data-play-ayah="${i}">শুনুন</button><button class="small-btn" data-bookmark-ayah="${i}">বুকমার্ক</button><button class="small-btn" data-ask-ayah="${i}">এআই বুঝিয়ে দাও</button></div></div>`).join('');
+    $('surahReader').innerHTML = `<h3>${bnNum(ar.number)}. ${esc(ar.englishName)} <span class="muted">${esc(ar.name)}</span></h3><div class="row gap wrap"><button class="primary-btn" id="playSurahBtn" type="button">${ICONS.play}তিলাওয়াত শুনুন</button><button class="secondary-btn" id="bookmarkSurahBtn" type="button">${ICONS.bookmark}বুকমার্ক</button><button class="secondary-btn" id="finishSurahBtn" type="button">${ICONS.check}পড়া শেষ</button></div>` + currentAyahs.map((a,i) => `<div class="ayah" id="ayah-${i}"><p class="arabic">${esc(a.text)}</p><p class="translation"><strong>${bnNum(a.numberInSurah)}.</strong> ${esc(a.translation)}</p><div class="ayah-actions"><button class="small-btn" data-play-ayah="${i}">${ICONS.play}শুনুন</button><button class="small-btn" data-bookmark-ayah="${i}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-ask-ayah="${i}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></div>`).join('');
     $('playSurahBtn').onclick = () => playAyah(ayahIndex);
     $('bookmarkSurahBtn').onclick = () => toggleBookmark({id:`surah-${ar.number}`, type:'কুরআন', title:`সূরা ${ar.englishName}`, note:`${bnNum(ar.numberOfAyahs)} আয়াত`});
     $('finishSurahBtn').onclick = () => markProgress('surahs', ar.number);
@@ -418,7 +454,7 @@ function renderHadithParts(){
     const label = p.book < 0 ? 'অন্যান্য' : `পার্ট ${bnNum(p.book)}`;
     const name = p.book >= 0 ? (secs[String(p.book)] || '') : '';
     return `<button type="button" data-part="${p.book}" class="${selectedHadithBook === p.book ? 'active' : ''}"><strong>${label}</strong>${name ? `<br><span class="muted">${esc(name)}</span>` : ''}<br><span class="muted">${bnNum(p.count)}টি হাদিস</span></button>`;
-  }).join('') + `</div>` + (selectedHadithBook !== null ? `<button type="button" class="secondary-btn" id="allPartsBtn">← সব পার্ট দেখুন</button>` : '');
+  }).join('') + `</div>` + (selectedHadithBook !== null ? `<button type="button" class="secondary-btn" id="allPartsBtn">${ICONS.arrowL} সব পার্ট দেখুন</button>` : '');
   el.querySelectorAll('[data-part]').forEach(btn => btn.onclick = () => { selectedHadithBook = Number(btn.dataset.part); renderHadithParts(); filterHadith(); });
   const allBtn = $('allPartsBtn'); if (allBtn) allBtn.onclick = () => { selectedHadithBook = null; renderHadithParts(); filterHadith(); $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো সংকলনে খুঁজুন।</p>'; };
 }
@@ -431,7 +467,7 @@ function filterHadith(){
 }
 function showMoreHadith(){
   const key = $('hadithCollection').value; const next = hadithFiltered.slice(hadithShown, hadithShown+30); hadithShown += next.length;
-  $('hadithList').insertAdjacentHTML('beforeend', next.map(h => `<div class="item"><strong>${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}</strong>${h.arabic?`<p class="dua-ar">${esc(h.arabic)}</p>`:''}<p>${esc(h.text)}</p><div class="ayah-actions"><button class="small-btn" data-hadith-bookmark="${esc(key)}-${esc(h.hadithnumber)}">বুকমার্ক</button><button class="small-btn" data-hadith-read="${esc(key)}-${esc(h.hadithnumber)}">পড়েছি</button><button class="small-btn" data-hadith-ask="${esc(h.hadithnumber)}">এআই বুঝিয়ে দাও</button></div></div>`).join('') || '<p class="muted">কোনো হাদিস পাওয়া যায়নি।</p>');
+  $('hadithList').insertAdjacentHTML('beforeend', next.map(h => `<div class="item"><strong>${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}</strong>${h.arabic?`<p class="dua-ar">${esc(h.arabic)}</p>`:''}<p>${esc(h.text)}</p><div class="ayah-actions"><button class="small-btn" data-hadith-bookmark="${esc(key)}-${esc(h.hadithnumber)}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-hadith-read="${esc(key)}-${esc(h.hadithnumber)}">${ICONS.check}পড়েছি</button><button class="small-btn" data-hadith-ask="${esc(h.hadithnumber)}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></div>`).join('') || '<p class="muted">কোনো হাদিস পাওয়া যায়নি।</p>');
   document.querySelectorAll('[data-hadith-bookmark]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => `${key}-${x.hadithnumber}`===b.dataset.hadithBookmark); toggleBookmark({id:`hadith-${b.dataset.hadithBookmark}`, type:'হাদিস', title:`${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}`, note:h.text.slice(0,160)}); });
   document.querySelectorAll('[data-hadith-read]').forEach(b => b.onclick = () => markProgress('hadith', b.dataset.hadithRead));
   document.querySelectorAll('[data-hadith-ask]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => String(x.hadithnumber)===b.dataset.hadithAsk); askAI(`এই হাদিসের সহজ ব্যাখ্যা দাও: ${h.text}`); });
@@ -464,13 +500,13 @@ const duas = [
 ];
 function renderLessons(){
   if (!$('lessonList')) return;
-  $('lessonList').innerHTML = lessons.map(l => `<article class="card lesson"><h3>${l.title}</h3><ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="ayah-actions"><button class="small-btn" data-lesson-done="${l.id}">শেষ করেছি</button><button class="small-btn" data-lesson-bookmark="${l.id}">বুকমার্ক</button></div></article>`).join('');
+  $('lessonList').innerHTML = lessons.map(l => `<article class="card lesson"><h3>${l.title}</h3><ol>${l.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="ayah-actions"><button class="small-btn" data-lesson-done="${l.id}">${ICONS.check}শেষ করেছি</button><button class="small-btn" data-lesson-bookmark="${l.id}">${ICONS.bookmark}বুকমার্ক</button></div></article>`).join('');
   document.querySelectorAll('[data-lesson-done]').forEach(b => b.onclick = () => markProgress('lessons', b.dataset.lessonDone));
   document.querySelectorAll('[data-lesson-bookmark]').forEach(b => b.onclick = () => { const l=lessons.find(x=>x.id===b.dataset.lessonBookmark); toggleBookmark({id:`lesson-${l.id}`, type:'নামাজ শিক্ষা', title:l.title, note:l.steps.join(' · ')}); });
 }
 function renderDuas(){
   if (!$('duaList')) return;
-  $('duaList').innerHTML = duas.map(d => `<article class="card"><h3>${d.title}</h3><p class="dua-ar">${d.ar}</p><p><strong>উচ্চারণ:</strong> ${d.tr}</p><p><strong>অর্থ:</strong> ${d.meaning}</p><div class="ayah-actions"><button class="small-btn" data-dua-bookmark="${d.id}">বুকমার্ক</button><button class="small-btn" data-dua-ask="${d.id}">এআই বুঝিয়ে দাও</button></div></article>`).join('');
+  $('duaList').innerHTML = duas.map(d => `<article class="card"><h3>${d.title}</h3><p class="dua-ar">${d.ar}</p><p><strong>উচ্চারণ:</strong> ${d.tr}</p><p><strong>অর্থ:</strong> ${d.meaning}</p><div class="ayah-actions"><button class="small-btn" data-dua-bookmark="${d.id}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-dua-ask="${d.id}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></article>`).join('');
   document.querySelectorAll('[data-dua-bookmark]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaBookmark); toggleBookmark({id:`dua-${d.id}`, type:'দোয়া', title:d.title, note:d.meaning}); });
   document.querySelectorAll('[data-dua-ask]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaAsk); askAI(`এই দোয়ার সহজ ব্যাখ্যা দাও: ${d.title} — ${d.meaning}`); });
 }
@@ -534,7 +570,7 @@ function syncCustomSelect(sel){
   const wrap = sel.closest('.custom-select'); if (!wrap) return;
   const btn = wrap.querySelector('.custom-select-btn'); if (!btn) return;
   const opt = sel.options[sel.selectedIndex];
-  btn.innerHTML = `<span>${esc(opt ? opt.textContent : '')}</span><span class="custom-select-caret">▾</span>`;
+  btn.innerHTML = `<span>${esc(opt ? opt.textContent : '')}</span><span class="custom-select-caret">${ICONS.chevD}</span>`;
   wrap.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('active', o.dataset.value === sel.value));
 }
 function makeCustomSelect(sel){
@@ -583,7 +619,7 @@ function applyTheme(theme) {
   const btn = $('themeToggle');
   if (btn) {
     const dark = theme === 'dark';
-    btn.textContent = dark ? '☀️' : '🌙';
+    btn.innerHTML = dark ? ICONS.sun : ICONS.moon;
     btn.setAttribute('aria-pressed', String(dark));
     btn.setAttribute('aria-label', dark ? 'লাইট মোড চালু করুন' : 'ডার্ক মোড চালু করুন');
     btn.title = dark ? 'লাইট মোড' : 'ডার্ক মোড';

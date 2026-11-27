@@ -15,7 +15,7 @@ audio{width:100%;margin-top:14px}.resume-text{font-size:20px;font-weight:400}.ai
 .stack{display:grid;gap:12px;margin-top:14px}.item{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--item-bg)}.grid-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.lesson ol{line-height:1.8}.dua-ar{font-size:22px;line-height:1.9;text-align:right;direction:rtl}.text-link{font-weight:400;color:var(--link);text-decoration:underline;text-underline-offset:3px}.reciter-label{display:flex;gap:8px;align-items:center;font-weight:400}
 .bottom-nav{display:none}footer{text-align:center;color:var(--muted);padding:24px 12px 90px}.bottom-nav a{transition:transform .25s ease,background .25s ease,color .25s ease,box-shadow .25s ease}.bottom-nav a:hover{background:var(--surface2);transform:translateY(-3px);box-shadow:0 8px 16px rgba(var(--shadow-color),.18)}.bottom-nav a.active{background:var(--brown);color:var(--on-brown);transform:translateY(-2px);box-shadow:0 8px 16px rgba(var(--shadow-color),.35)}
 @media(max-width:1020px){.dashboard{grid-template-columns:1fr 1fr}.quick-card{grid-column:span 2}.split{grid-template-columns:1fr}.grid-cards{grid-template-columns:1fr 1fr}}
-@media(max-width:680px){.topnav{display:none}.dashboard{grid-template-columns:1fr}.quick-card{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.grid-cards{grid-template-columns:1fr}.ai-form{flex-direction:column}.bottom-nav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:8px;right:8px;bottom:8px;z-index:30;background:var(--bottomnav-bg);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:8px;gap:4px}.bottom-nav a{text-align:center;padding:9px 1px;border-radius:14px;font-weight:400;font-size:12px}.page{padding-bottom:104px}}
+@media(max-width:680px){.topnav{display:none}.dashboard{grid-template-columns:1fr}.quick-card{grid-column:auto}.quick-grid{grid-template-columns:1fr 1fr}.grid-cards{grid-template-columns:1fr}.ai-form{flex-direction:column}.bottom-nav{display:flex;overflow-x:auto;scrollbar-width:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:30;background:var(--bottomnav-bg);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:8px;gap:2px}.bottom-nav::-webkit-scrollbar{display:none}.bottom-nav a{flex:0 0 auto;min-width:54px;text-align:center;padding:7px 4px 6px;border-radius:14px;font-weight:400;font-size:11px}.page{padding-bottom:104px}}
 
 /* Namaz detail sections */
 .count{display:inline-block;background:linear-gradient(135deg,var(--count-1),var(--count-2));color:var(--on-accent);font-size:.8rem;padding:.15rem .6rem;border-radius:999px;vertical-align:middle;margin-left:.3rem}
@@ -119,3 +119,46 @@ html[data-theme="dark"]{--bg:#121a14;--bg-top:#16211a;--surface:#1b2b20;--surfac
 .daily-hadith{line-height:1.8}
 .daily-sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 .daily-sub{margin:0 0 8px}
+
+/* ---- Premium SVG line icons (Lucide-style, stroke=currentColor) ---- */
+.nav-ico{display:inline-flex;line-height:0}
+.nav-ico svg{width:17px;height:17px}
+.theme-toggle{display:flex;align-items:center;justify-content:center}
+.theme-toggle svg{width:21px;height:21px}
+.bnav-ico{display:flex;line-height:0;justify-content:center}
+.bnav-ico svg{width:19px;height:19px}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px}
+.quick-grid a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.qico{display:flex;line-height:0;color:var(--brown-text)}
+.qico svg{width:22px;height:22px}
+.quick-grid a:hover .qico{color:var(--on-brown)}
+.card-ico{display:inline-flex;line-height:0;color:var(--gold)}
+.card-ico svg{width:20px;height:20px}
+.card-head h2,.section-head h2{display:flex;align-items:center;gap:8px}
+.small-btn,.primary-btn,.secondary-btn,.ghost-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.small-btn svg,.primary-btn svg,.secondary-btn svg,.ghost-btn svg{width:15px;height:15px;flex:0 0 auto}
+.prayer-popup-ico{display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.prayer-popup-ico svg{width:48px;height:48px}
+.prayer-popup-close{display:flex;align-items:center;justify-content:center}
+.prayer-popup-close svg{width:20px;height:20px}
+.tracker-check svg{width:14px;height:14px}
+.custom-select-caret{display:inline-flex;line-height:0}
+.custom-select-caret svg{width:15px;height:15px}
+.search-wrap{position:relative;display:block}
+.search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);display:flex;pointer-events:none;line-height:0}
+.search-ico svg{width:17px;height:17px}
+.search-wrap .search{width:100%;padding-left:38px}
+.text-link svg{width:14px;height:14px;vertical-align:-2px}
+/* ---- Header: always one line ---- */
+.topbar{flex-wrap:nowrap;gap:12px}
+.brand{flex:0 0 auto;min-width:0}
+.brand strong{white-space:nowrap}
+.brand small{white-space:nowrap}
+.topnav{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{flex:0 0 auto;white-space:nowrap}
+.theme-toggle{flex:0 0 auto}
+@media(max-width:1280px){.topnav a{padding:9px 12px;font-size:14px}}
+@media(max-width:1020px){.brand small{display:none}}
+@media(max-width:680px){.topbar{gap:10px;padding:10px 12px}.brand{gap:8px}.brand-logo{width:36px;height:36px;flex-basis:36px}.brand strong{font-size:19px}.theme-toggle{width:38px;height:38px}}
+@media(max-width:360px){.brand strong{font-size:17px}.brand-logo{width:32px;height:32px;flex-basis:32px}.theme-toggle{width:36px;height:36px}}
