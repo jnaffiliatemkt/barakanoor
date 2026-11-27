@@ -162,3 +162,31 @@ html[data-theme="dark"]{--bg:#121a14;--bg-top:#16211a;--surface:#1b2b20;--surfac
 @media(max-width:1020px){.brand small{display:none}}
 @media(max-width:680px){.topbar{gap:10px;padding:10px 12px}.brand{gap:8px}.brand-logo{width:36px;height:36px;flex-basis:36px}.brand strong{font-size:19px}.theme-toggle{width:38px;height:38px}}
 @media(max-width:360px){.brand strong{font-size:17px}.brand-logo{width:32px;height:32px;flex-basis:32px}.theme-toggle{width:36px;height:36px}}
+
+/* হাদিস ড্রিল-ডাউন: বই → পার্ট → হাদিস */
+.hadith-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:15px}
+.hadith-crumb button{background:none;border:0;padding:0;color:var(--link);cursor:pointer;font:inherit}
+.hadith-crumb button:hover{text-decoration:underline}
+.hadith-crumb .crumb-sep{color:var(--muted)}
+.hadith-crumb .crumb-current{color:var(--ink)}
+.book-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:680px){.book-grid{grid-template-columns:1fr}}
+.book-card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--item-bg);color:var(--ink);cursor:pointer;font:inherit;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.book-card:hover{background:var(--surface2);border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 14px rgba(var(--shadow-color),.14)}
+.book-ico{color:var(--gold);flex:0 0 auto;display:flex}
+.book-ico svg,.book-go svg,.part-go svg{width:22px;height:22px}
+.book-name{flex:1;min-width:0}
+.book-name strong{display:block;font-size:16px}
+.book-name small{display:block}
+.book-go{color:var(--muted);flex:0 0 auto;display:flex}
+.parts-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.part-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--item-bg);color:var(--ink);cursor:pointer;font:inherit;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.part-row:hover{background:var(--surface2);border-color:var(--gold)}
+.part-label{flex:1;min-width:0}
+.part-label strong{display:block;font-size:16px}
+.part-label small{display:block}
+.part-count{white-space:nowrap;font-size:14px}
+.part-go{color:var(--muted);flex:0 0 auto;display:flex}
+.hadith-nav-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.part-current{font-size:16px}
+.audio-err,.tts-note{margin:6px 0 0;font-size:14px}

@@ -22,6 +22,8 @@ const ICONS = {
   checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 4.8v14.4L19 12 7 4.8Z"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>',
+  volume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
   chevD: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
   chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -419,10 +421,13 @@ async function resumeListen(fromStart=false){
 }
 
 const collections = { bukhari:'সহিহ বুখারি', muslim:'সহিহ মুসলিম', abudawud:'আবু দাউদ', tirmidhi:'তিরমিজি', nasai:'নাসায়ি', ibnmajah:'ইবনে মাজাহ' };
-async function loadHadith(){
-  if (!$('hadithList') || !$('hadithCollection')) return;
-  const key = $('hadithCollection').value; $('hadithList').innerHTML = 'হাদিস লোড হচ্ছে…'; if ($('moreHadithBtn')) $('moreHadithBtn').classList.add('hidden');
-  selectedHadithBook = null; hadithParts = []; renderHadithParts();
+const collectionEnglish = { bukhari:'Sahih al-Bukhari', muslim:'Sahih Muslim', abudawud:'Sunan Abu Dawud', tirmidhi:"Jami' at-Tirmidhi", nasai:"Sunan an-Nasa'i", ibnmajah:'Sunan Ibn Majah' };
+let hadithBookKey = null;
+async function openHadithBook(key){
+  if (!$('hadithList') || !collections[key]) return;
+  hadithBookKey = key; selectedHadithBook = null; hadithParts = []; hadithFiltered = []; hadithShown = 0;
+  renderHadithCrumb(); renderHadithNav();
+  $('hadithList').innerHTML = 'হাদিস লোড হচ্ছে…'; if ($('moreHadithBtn')) $('moreHadithBtn').classList.add('hidden');
   try {
     if (!hadithCache.has(key)) {
       const base = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
@@ -436,42 +441,118 @@ async function loadHadith(){
       hadithSections[key] = (bn.metadata && bn.metadata.sections) || {};
     }
     buildHadithParts();
-    renderHadithParts();
-    $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো সংকলনে খুঁজুন।</p>';
+    renderHadithCrumb(); renderHadithNav();
+    $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো বইয়ে খুঁজুন।</p>';
   } catch { const hl=$('hadithList'); if (hl) hl.textContent = 'হাদিস লোড করা যায়নি। পরে আবার চেষ্টা করুন।'; }
 }
 function buildHadithParts(){
-  const key = $('hadithCollection').value; const all = hadithCache.get(key) || [];
+  const all = hadithCache.get(hadithBookKey) || [];
   const counts = new Map();
   all.forEach(h => { const b = (h.reference && h.reference.book !== undefined && h.reference.book !== null) ? h.reference.book : -1; counts.set(b, (counts.get(b) || 0) + 1); });
   hadithParts = [...counts.entries()].sort((a, b) => a[0] - b[0]).map(([book, count]) => ({ book, count }));
 }
-function renderHadithParts(){
-  const el = $('hadithParts'); if (!el) return;
-  if (!hadithParts.length) { el.innerHTML = ''; return; }
-  const key = $('hadithCollection').value; const secs = hadithSections[key] || {};
-  el.innerHTML = `<p class="muted" style="margin:0">পার্ট বেছে নিন — ${bnNum(hadithParts.length)}টি পার্ট</p><div class="parts-grid">` + hadithParts.map(p => {
-    const label = p.book < 0 ? 'অন্যান্য' : `পার্ট ${bnNum(p.book)}`;
-    const name = p.book >= 0 ? (secs[String(p.book)] || '') : '';
-    return `<button type="button" data-part="${p.book}" class="${selectedHadithBook === p.book ? 'active' : ''}"><strong>${label}</strong>${name ? `<br><span class="muted">${esc(name)}</span>` : ''}<br><span class="muted">${bnNum(p.count)}টি হাদিস</span></button>`;
-  }).join('') + `</div>` + (selectedHadithBook !== null ? `<button type="button" class="secondary-btn" id="allPartsBtn">${ICONS.arrowL} সব পার্ট দেখুন</button>` : '');
-  el.querySelectorAll('[data-part]').forEach(btn => btn.onclick = () => { selectedHadithBook = Number(btn.dataset.part); renderHadithParts(); filterHadith(); });
-  const allBtn = $('allPartsBtn'); if (allBtn) allBtn.onclick = () => { selectedHadithBook = null; renderHadithParts(); filterHadith(); $('hadithList').innerHTML = '<p class="muted">একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো সংকলনে খুঁজুন।</p>'; };
+function partLabel(book){ return book < 0 ? 'অন্যান্য' : `পার্ট ${bnNum(book)}`; }
+function hadithHint(msg){ if ($('hadithList')) $('hadithList').innerHTML = `<p class="muted">${msg}</p>`; if ($('moreHadithBtn')) $('moreHadithBtn').classList.add('hidden'); }
+function renderHadithCrumb(){
+  const el = $('hadithCrumb'); if (!el) return;
+  if (!hadithBookKey) { el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<button type="button" data-crumb="books">হাদিসের বই</button><span class="crumb-sep" aria-hidden="true">›</span><button type="button" data-crumb="parts">${collections[hadithBookKey]}</button>` + (selectedHadithBook !== null ? `<span class="crumb-sep" aria-hidden="true">›</span><span class="crumb-current">${partLabel(selectedHadithBook)}</span>` : '');
+  el.querySelector('[data-crumb="books"]').onclick = () => { hadithBookKey = null; selectedHadithBook = null; hadithParts = []; hadithFiltered = []; hadithShown = 0; renderHadithCrumb(); renderHadithNav(); hadithHint('একটি বই বেছে নিন — বইটি খুলে পার্ট দেখা যাবে।'); };
+  el.querySelector('[data-crumb="parts"]').onclick = () => { selectedHadithBook = null; renderHadithCrumb(); renderHadithNav(); hadithHint('একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো বইয়ে খুঁজুন।'); };
 }
+function renderHadithNav(){
+  const el = $('hadithNav'); if (!el) return;
+  if (!hadithBookKey) {
+    el.innerHTML = `<p class="muted" style="margin:0">হাদিসের বই বেছে নিন</p><div class="book-grid">` + Object.keys(collections).map(k => `<button type="button" class="book-card" data-book="${k}"><span class="book-ico" aria-hidden="true">${ICONS.book}</span><span class="book-name"><strong>${collections[k]}</strong><small class="muted">${collectionEnglish[k]}</small></span><span class="book-go" aria-hidden="true">${ICONS.chevR}</span></button>`).join('') + `</div>`;
+    el.querySelectorAll('[data-book]').forEach(btn => btn.onclick = () => openHadithBook(btn.dataset.book));
+    return;
+  }
+  if (!hadithParts.length) { el.innerHTML = ''; return; }
+  const secs = hadithSections[hadithBookKey] || {};
+  if (selectedHadithBook === null) {
+    el.innerHTML = `<div class="hadith-nav-head"><button type="button" class="secondary-btn" id="hadithBackBtn">${ICONS.arrowL} সব বই</button></div><p class="muted" style="margin:0">পার্ট বেছে নিন — ${bnNum(hadithParts.length)}টি পার্ট</p><div class="parts-list">` + hadithParts.map(p => {
+      const name = p.book >= 0 ? (secs[String(p.book)] || '') : '';
+      return `<button type="button" class="part-row" data-part="${p.book}"><span class="part-label"><strong>${partLabel(p.book)}</strong>${name ? `<small class="muted">${esc(name)}</small>` : ''}</span><span class="part-count muted">${bnNum(p.count)}টি হাদিস</span><span class="part-go" aria-hidden="true">${ICONS.chevR}</span></button>`;
+    }).join('') + `</div>`;
+    el.querySelectorAll('[data-part]').forEach(btn => btn.onclick = () => { selectedHadithBook = Number(btn.dataset.part); renderHadithCrumb(); renderHadithNav(); filterHadith(); });
+  } else {
+    el.innerHTML = `<div class="hadith-nav-head"><button type="button" class="secondary-btn" id="hadithBackBtn">${ICONS.arrowL} পার্টের তালিকা</button><span class="part-current">${partLabel(selectedHadithBook)}</span></div>`;
+  }
+  const backBtn = $('hadithBackBtn');
+  if (backBtn) backBtn.onclick = () => {
+    if (selectedHadithBook !== null) { selectedHadithBook = null; renderHadithCrumb(); renderHadithNav(); hadithHint('একটি পার্ট বেছে নিন — সেই পার্টের হাদিস ৩০টি করে দেখাবে। অথবা উপরের খোঁজার ঘরে লিখে পুরো বইয়ে খুঁজুন।'); }
+    else { hadithBookKey = null; hadithParts = []; hadithFiltered = []; hadithShown = 0; renderHadithCrumb(); renderHadithNav(); hadithHint('একটি বই বেছে নিন — বইটি খুলে পার্ট দেখা যাবে।'); }
+  };
+}
+function renderHadithParts(){ renderHadithNav(); }
 function filterHadith(){
-  if (!$('hadithList') || !$('hadithCollection')) return;
-  const key = $('hadithCollection').value; const all = hadithCache.get(key) || []; const q = $('hadithSearch').value.trim().toLowerCase();
+  if (!$('hadithList')) return;
+  if (!hadithBookKey) { hadithHint('প্রথমে একটি বই বেছে নিন, তারপর খুঁজুন।'); return; }
+  const key = hadithBookKey; const all = hadithCache.get(key) || []; const q = $('hadithSearch') ? $('hadithSearch').value.trim().toLowerCase() : '';
   const base = selectedHadithBook === null ? all : all.filter(h => h.reference && h.reference.book === selectedHadithBook);
   hadithFiltered = q ? base.filter(h => `${h.text} ${h.arabic} ${h.hadithnumber}`.toLowerCase().includes(q)) : base;
   hadithShown = 0; $('hadithList').innerHTML = ''; showMoreHadith();
 }
 function showMoreHadith(){
-  const key = $('hadithCollection').value; const next = hadithFiltered.slice(hadithShown, hadithShown+30); hadithShown += next.length;
+  const key = hadithBookKey; if (!key || !$('hadithList')) return;
+  const next = hadithFiltered.slice(hadithShown, hadithShown+30); hadithShown += next.length;
   $('hadithList').insertAdjacentHTML('beforeend', next.map(h => `<div class="item"><strong>${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}</strong>${h.arabic?`<p class="dua-ar">${esc(h.arabic)}</p>`:''}<p>${esc(h.text)}</p><div class="ayah-actions"><button class="small-btn" data-hadith-bookmark="${esc(key)}-${esc(h.hadithnumber)}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-hadith-read="${esc(key)}-${esc(h.hadithnumber)}">${ICONS.check}পড়েছি</button><button class="small-btn" data-hadith-ask="${esc(h.hadithnumber)}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></div>`).join('') || '<p class="muted">কোনো হাদিস পাওয়া যায়নি।</p>');
   document.querySelectorAll('[data-hadith-bookmark]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => `${key}-${x.hadithnumber}`===b.dataset.hadithBookmark); toggleBookmark({id:`hadith-${b.dataset.hadithBookmark}`, type:'হাদিস', title:`${collections[key]} · হাদিস ${bnNum(h.hadithnumber)}`, note:h.text.slice(0,160)}); });
   document.querySelectorAll('[data-hadith-read]').forEach(b => b.onclick = () => markProgress('hadith', b.dataset.hadithRead));
   document.querySelectorAll('[data-hadith-ask]').forEach(b => b.onclick = () => { const h = hadithFiltered.find(x => String(x.hadithnumber)===b.dataset.hadithAsk); askAI(`এই হাদিসের সহজ ব্যাখ্যা দাও: ${h.text}`); });
   if ($('moreHadithBtn')) $('moreHadithBtn').classList.toggle('hidden', hadithShown >= hadithFiltered.length);
+}
+
+// ---------------- সূরা অডিও (তিলাওয়াত) ----------------
+let surahAudio = null, surahAudioBtn = null;
+function surahAudioUrl(num){ const r = store.get(KEYS.reciter, 'ar.alafasy'); return `https://cdn.islamic.network/quran/audio/128/${r}/${num}.mp3`; }
+function setSurahAudioBtn(btn, playing){ btn.innerHTML = (playing ? ICONS.stop : ICONS.play) + (playing ? 'থামান' : 'শুনুন'); btn.setAttribute('aria-pressed', String(playing)); }
+function stopSurahAudio(){ if (surahAudio) { surahAudio.pause(); surahAudio = null; } if (surahAudioBtn) { setSurahAudioBtn(surahAudioBtn, false); surahAudioBtn = null; } }
+function audioNote(btn, cls, msg){ const art = btn.closest('article') || btn.closest('section') || btn.parentNode; const old = art ? art.querySelector('.' + cls) : null; if (old) old.remove(); const wrap = btn.closest('.ayah-actions'); if (wrap) wrap.insertAdjacentHTML('afterend', `<p class="muted ${cls}">${msg}</p>`); }
+function clearAudioNote(btn, cls){ const art = btn.closest('article') || btn.closest('section') || btn.parentNode; const old = art ? art.querySelector('.' + cls) : null; if (old) old.remove(); }
+function toggleSurahAudio(num, btn){
+  stopDuaTts();
+  if (surahAudioBtn === btn && surahAudio) { stopSurahAudio(); return; }
+  stopSurahAudio();
+  clearAudioNote(btn, 'audio-err');
+  const a = new Audio(surahAudioUrl(num)); surahAudio = a; surahAudioBtn = btn;
+  setSurahAudioBtn(btn, true);
+  const fail = () => { stopSurahAudio(); audioNote(btn, 'audio-err', 'অডিও লোড করা যায়নি। ইন্টারনেট সংযোগ দেখুন।'); };
+  a.onended = () => stopSurahAudio();
+  a.onerror = fail;
+  a.play().catch(fail);
+}
+
+// ---------------- দোয়া অডিও (ডিভাইসের আরবি ভয়েস) ----------------
+let duaTtsBtn = null;
+function setDuaTtsBtn(btn, speaking){ btn.innerHTML = (speaking ? ICONS.stop : ICONS.volume) + (speaking ? 'থামান' : 'শুনুন'); btn.setAttribute('aria-pressed', String(speaking)); }
+function stopDuaTts(){ if ('speechSynthesis' in window) speechSynthesis.cancel(); if (duaTtsBtn) { setDuaTtsBtn(duaTtsBtn, false); duaTtsBtn = null; } }
+function arabicVoice(){ if (!('speechSynthesis' in window)) return null; const vs = speechSynthesis.getVoices(); return vs.find(v => (v.lang || '').toLowerCase().startsWith('ar')) || null; }
+function speakDua(btn){
+  stopSurahAudio();
+  if (duaTtsBtn === btn) { stopDuaTts(); return; }
+  stopDuaTts();
+  const art = btn.closest('article'); const arEl = art ? art.querySelector('.dua-ar') : null;
+  const text = arEl ? arEl.textContent.replace(/\s+/g, ' ').trim() : '';
+  if (!text) return;
+  if (!('speechSynthesis' in window)) { audioNote(btn, 'tts-note', 'এই ব্রাউজারে ভয়েস সাপোর্ট নেই।'); return; }
+  const noVoice = () => audioNote(btn, 'tts-note', 'এই ফোনে আরবি ভয়েস পাওয়া যায়নি। ফোনের সেটিংসে আরবি ভয়েস থাকলে আবার চেষ্টা করুন।');
+  const voice = arabicVoice();
+  if (voice) { startDuaTts(btn, text, voice); return; }
+  if (speechSynthesis.getVoices().length) { noVoice(); return; }
+  let done = false;
+  const to = setTimeout(() => { if (!done) { done = true; noVoice(); } }, 1500);
+  const onVoices = () => { if (done) return; done = true; clearTimeout(to); speechSynthesis.removeEventListener('voiceschanged', onVoices); const v = arabicVoice(); if (v) startDuaTts(btn, text, v); else noVoice(); };
+  speechSynthesis.addEventListener('voiceschanged', onVoices);
+}
+function startDuaTts(btn, text, voice){
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.voice = voice;
+  duaTtsBtn = btn; setDuaTtsBtn(btn, true);
+  clearAudioNote(btn, 'tts-note');
+  u.onend = () => { if (duaTtsBtn === btn) stopDuaTts(); };
+  u.onerror = () => { if (duaTtsBtn === btn) stopDuaTts(); };
+  speechSynthesis.speak(u);
 }
 
 const lessons = [
@@ -506,9 +587,10 @@ function renderLessons(){
 }
 function renderDuas(){
   if (!$('duaList')) return;
-  $('duaList').innerHTML = duas.map(d => `<article class="card"><h3>${d.title}</h3><p class="dua-ar">${d.ar}</p><p><strong>উচ্চারণ:</strong> ${d.tr}</p><p><strong>অর্থ:</strong> ${d.meaning}</p><div class="ayah-actions"><button class="small-btn" data-dua-bookmark="${d.id}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-dua-ask="${d.id}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></article>`).join('');
+  $('duaList').innerHTML = duas.map(d => `<article class="card"><h3>${d.title}</h3><p class="dua-ar">${d.ar}</p><p><strong>উচ্চারণ:</strong> ${d.tr}</p><p><strong>অর্থ:</strong> ${d.meaning}</p><div class="ayah-actions"><button class="small-btn" data-dua-tts="${d.id}">${ICONS.volume}শুনুন</button><button class="small-btn" data-dua-bookmark="${d.id}">${ICONS.bookmark}বুকমার্ক</button><button class="small-btn" data-dua-ask="${d.id}">${ICONS.sparkles}এআই বুঝিয়ে দাও</button></div></article>`).join('');
   document.querySelectorAll('[data-dua-bookmark]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaBookmark); toggleBookmark({id:`dua-${d.id}`, type:'দোয়া', title:d.title, note:d.meaning}); });
   document.querySelectorAll('[data-dua-ask]').forEach(b => b.onclick = () => { const d=duas.find(x=>x.id===b.dataset.duaAsk); askAI(`এই দোয়ার সহজ ব্যাখ্যা দাও: ${d.title} — ${d.meaning}`); });
+  document.querySelectorAll('[data-dua-tts]').forEach(b => b.onclick = () => speakDua(b));
 }
 /* প্রতিদিনের আয়াত ও হাদিস — Home কার্ড। দিনের নম্বর (day-of-year) দিয়ে
    নির্ধারণ করা হয়, তাই একই দিনে সবাই একই আয়াত ও হাদিস দেখে।
@@ -658,11 +740,14 @@ function init(){
     divSel.onchange = () => { const v = divSel.value; if (v === 'gps') locateGPS(); else applyDivision(v); };
   }
   on('compassBtn', 'click', enableCompass);
-  makeCustomSelect($('divisionSelect')); makeCustomSelect($('reciterSelect')); makeCustomSelect($('hadithCollection'));
+  makeCustomSelect($('divisionSelect')); makeCustomSelect($('reciterSelect'));
   on('resumeBtn', 'click', () => resumeListen(false)); on('restartBtn', 'click', () => resumeListen(true));
   on('surahSearch', 'input', e => renderSurahList(e.target.value));
-  on('loadHadithBtn', 'click', loadHadith); on('hadithSearch', 'input', filterHadith); on('moreHadithBtn', 'click', showMoreHadith);
+  on('hadithSearch', 'input', filterHadith); on('moreHadithBtn', 'click', showMoreHadith);
   const aiForm = $('aiForm'); if (aiForm) aiForm.onsubmit = e => { e.preventDefault(); askAI(); };
+  document.querySelectorAll('[data-surah-audio]').forEach(b => b.onclick = () => toggleSurahAudio(Number(b.dataset.surahAudio), b));
+  document.querySelectorAll('[data-dua-tts]').forEach(b => b.onclick = () => speakDua(b));
+  renderHadithCrumb(); renderHadithNav();
   renderLessons(); renderDuas(); renderDaily(); renderBookmarks(); renderProgress(); renderPrayerTracker(); renderResume(); loadPrayer(); loadSurahList(); setInterval(renderPrayer, 60000); setInterval(checkPrayerPopup, 30000); setInterval(() => { if ($('prayerList')) loadPrayer(); }, 3600000);
   // Quran page: open ?surah=&ayah= from Home resume
   const params = new URLSearchParams(location.search);

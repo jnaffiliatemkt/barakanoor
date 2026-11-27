@@ -32,13 +32,12 @@
       <div class="section-head"><h2><span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>হাদিস</h2></div>
       <div class="card">
         <div class="row wrap gap">
-          <select id="hadithCollection"><option value="bukhari">সহিহ বুখারি</option><option value="muslim">সহিহ মুসলিম</option><option value="abudawud">আবু দাউদ</option><option value="tirmidhi">তিরমিজি</option><option value="nasai">নাসায়ি</option><option value="ibnmajah">ইবনে মাজাহ</option></select>
           <span class="search-wrap grow"><span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><input id="hadithSearch" class="search" type="search" placeholder="বাংলা/আরবি শব্দে খুঁজুন…" /></span>
-          <button id="loadHadithBtn" class="primary-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>হাদিস লোড করুন</button>
         </div>
         <p class="muted">বড় সংকলন প্রথমবার লোড হতে একটু সময় লাগতে পারে।</p>
-        <div id="hadithParts" class="stack"></div>
-        <div id="hadithList" class="stack"></div>
+        <div id="hadithCrumb" class="hadith-crumb" hidden></div>
+        <div id="hadithNav" class="stack"></div>
+        <div id="hadithList" class="stack"><p class="muted">একটি বই বেছে নিন — বইটি খুলে পার্ট দেখা যাবে।</p></div>
         <button id="moreHadithBtn" class="secondary-btn hidden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>আরও দেখুন</button>
       </div>
     </section>
